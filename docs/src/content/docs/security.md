@@ -65,7 +65,7 @@ clickup auth login
 
 **Do not open a public GitHub issue for security vulnerabilities.**
 
-Email security concerns to: **info@campermate.com**
+Email security concerns to: **security@campermate.com**
 
 Include:
 - Description of the vulnerability
