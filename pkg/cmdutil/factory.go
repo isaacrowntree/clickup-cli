@@ -3,11 +3,11 @@ package cmdutil
 import (
 	"sync"
 
-	"github.com/triptechtravel/clickup-cli/internal/api"
-	"github.com/triptechtravel/clickup-cli/internal/auth"
-	"github.com/triptechtravel/clickup-cli/internal/config"
-	gitpkg "github.com/triptechtravel/clickup-cli/internal/git"
-	"github.com/triptechtravel/clickup-cli/internal/iostreams"
+	"github.com/isaacrowntree/clickup-cli/internal/api"
+	"github.com/isaacrowntree/clickup-cli/internal/auth"
+	"github.com/isaacrowntree/clickup-cli/internal/config"
+	gitpkg "github.com/isaacrowntree/clickup-cli/internal/git"
+	"github.com/isaacrowntree/clickup-cli/internal/iostreams"
 )
 
 // Factory provides lazy-initialized dependencies to commands.

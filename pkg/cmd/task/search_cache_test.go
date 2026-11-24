@@ -11,9 +11,9 @@ import (
 	"testing"
 	"time"
 
+	"github.com/isaacrowntree/clickup-cli/internal/taskindex"
+	"github.com/isaacrowntree/clickup-cli/internal/testutil"
 	"github.com/stretchr/testify/assert"
-	"github.com/triptechtravel/clickup-cli/internal/taskindex"
-	"github.com/triptechtravel/clickup-cli/internal/testutil"
 )
 
 // recordingMux serves the team task endpoint from a per-page table and records

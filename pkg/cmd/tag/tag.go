@@ -1,8 +1,8 @@
 package tag
 
 import (
+	"github.com/isaacrowntree/clickup-cli/pkg/cmdutil"
 	"github.com/spf13/cobra"
-	"github.com/triptechtravel/clickup-cli/pkg/cmdutil"
 )
 
 // NewCmdTag returns the top-level "tag" command.

@@ -37,7 +37,7 @@ def millis(desc):
     "x-go-type": "clickup.Millis",
     "x-go-type-import": {
       "name": "clickup",
-      "path": "github.com/triptechtravel/clickup-cli/internal/clickup"
+      "path": "github.com/isaacrowntree/clickup-cli/internal/clickup"
     },
     "x-omitempty": false
   };

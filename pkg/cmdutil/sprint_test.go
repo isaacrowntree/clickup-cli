@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/isaacrowntree/clickup-cli/internal/clickup"
 	"github.com/stretchr/testify/assert"
-	"github.com/triptechtravel/clickup-cli/internal/clickup"
 )
 
 func TestParseMSTimestamp(t *testing.T) {

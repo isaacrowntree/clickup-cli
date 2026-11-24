@@ -17,9 +17,9 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/isaacrowntree/clickup-cli/internal/api"
+	"github.com/isaacrowntree/clickup-cli/pkg/cmdutil"
 	"github.com/spf13/cobra"
-	"github.com/triptechtravel/clickup-cli/internal/api"
-	"github.com/triptechtravel/clickup-cli/pkg/cmdutil"
 )
 
 type apiOptions struct {

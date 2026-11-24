@@ -4,10 +4,10 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/triptechtravel/clickup-cli/internal/api"
-	"github.com/triptechtravel/clickup-cli/internal/iostreams"
-	"github.com/triptechtravel/clickup-cli/pkg/cmd/root"
-	"github.com/triptechtravel/clickup-cli/pkg/cmdutil"
+	"github.com/isaacrowntree/clickup-cli/internal/api"
+	"github.com/isaacrowntree/clickup-cli/internal/iostreams"
+	"github.com/isaacrowntree/clickup-cli/pkg/cmd/root"
+	"github.com/isaacrowntree/clickup-cli/pkg/cmdutil"
 )
 
 // Run bootstraps and executes the CLI. Returns exit code.

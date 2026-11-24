@@ -166,22 +166,22 @@ func TestUpdateLinksBlock_CrossCuttingCard(t *testing.T) {
 
 	// Step 1: PR from repo A.
 	entry1 := linkEntry{
-		Prefix: "triptechtravel/campermate-react-native#33",
-		Line:   "[triptechtravel/campermate-react-native#33 — Migrate geozone](https://github.com/triptechtravel/campermate-react-native/pull/33)",
+		Prefix: "isaacrowntree/campermate-react-native#33",
+		Line:   "[isaacrowntree/campermate-react-native#33 — Migrate geozone](https://github.com/isaacrowntree/campermate-react-native/pull/33)",
 	}
 	desc = updateLinksBlock(desc, entry1)
 
 	// Step 2: Branch from repo B.
 	entry2 := linkEntry{
-		Prefix: "`feat/CU-86d1rn980-geozone-v2` in triptechtravel/cloudflare-worker-functions",
-		Line:   "Branch: [`feat/CU-86d1rn980-geozone-v2`](https://github.com/triptechtravel/cloudflare-worker-functions/tree/feat/CU-86d1rn980-geozone-v2) in triptechtravel/cloudflare-worker-functions",
+		Prefix: "`feat/CU-86d1rn980-geozone-v2` in isaacrowntree/cloudflare-worker-functions",
+		Line:   "Branch: [`feat/CU-86d1rn980-geozone-v2`](https://github.com/isaacrowntree/cloudflare-worker-functions/tree/feat/CU-86d1rn980-geozone-v2) in isaacrowntree/cloudflare-worker-functions",
 	}
 	desc = updateLinksBlock(desc, entry2)
 
 	// Step 3: PR from repo B.
 	entry3 := linkEntry{
-		Prefix: "triptechtravel/cloudflare-worker-functions#2",
-		Line:   "[triptechtravel/cloudflare-worker-functions#2 — Migrate geozone](https://github.com/triptechtravel/cloudflare-worker-functions/pull/2)",
+		Prefix: "isaacrowntree/cloudflare-worker-functions#2",
+		Line:   "[isaacrowntree/cloudflare-worker-functions#2 — Migrate geozone](https://github.com/isaacrowntree/cloudflare-worker-functions/pull/2)",
 	}
 	desc = updateLinksBlock(desc, entry3)
 

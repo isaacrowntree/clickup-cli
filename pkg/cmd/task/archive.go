@@ -5,12 +5,12 @@ import (
 	"fmt"
 	"strconv"
 
+	"github.com/isaacrowntree/clickup-cli/api/clickupv2"
+	"github.com/isaacrowntree/clickup-cli/internal/apiv2"
+	"github.com/isaacrowntree/clickup-cli/internal/clickup"
+	"github.com/isaacrowntree/clickup-cli/internal/git"
+	"github.com/isaacrowntree/clickup-cli/pkg/cmdutil"
 	"github.com/spf13/cobra"
-	"github.com/triptechtravel/clickup-cli/api/clickupv2"
-	"github.com/triptechtravel/clickup-cli/internal/apiv2"
-	"github.com/triptechtravel/clickup-cli/internal/clickup"
-	"github.com/triptechtravel/clickup-cli/internal/git"
-	"github.com/triptechtravel/clickup-cli/pkg/cmdutil"
 )
 
 type archiveOptions struct {

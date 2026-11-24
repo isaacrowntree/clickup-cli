@@ -9,12 +9,12 @@ import (
 
 	"net/url"
 
+	"github.com/isaacrowntree/clickup-cli/internal/apiv2"
+	"github.com/isaacrowntree/clickup-cli/internal/clickup"
+	"github.com/isaacrowntree/clickup-cli/internal/tableprinter"
+	"github.com/isaacrowntree/clickup-cli/internal/text"
+	"github.com/isaacrowntree/clickup-cli/pkg/cmdutil"
 	"github.com/spf13/cobra"
-	"github.com/triptechtravel/clickup-cli/internal/apiv2"
-	"github.com/triptechtravel/clickup-cli/internal/clickup"
-	"github.com/triptechtravel/clickup-cli/internal/tableprinter"
-	"github.com/triptechtravel/clickup-cli/internal/text"
-	"github.com/triptechtravel/clickup-cli/pkg/cmdutil"
 )
 
 // NewCmdSprintCurrent returns the sprint current command.

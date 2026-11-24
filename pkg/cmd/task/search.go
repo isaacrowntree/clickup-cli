@@ -12,17 +12,17 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/isaacrowntree/clickup-cli/internal/api"
+	"github.com/isaacrowntree/clickup-cli/internal/apiv2"
+	"github.com/isaacrowntree/clickup-cli/internal/clickup"
+	"github.com/isaacrowntree/clickup-cli/internal/config"
+	"github.com/isaacrowntree/clickup-cli/internal/iostreams"
+	"github.com/isaacrowntree/clickup-cli/internal/prompter"
+	"github.com/isaacrowntree/clickup-cli/internal/tableprinter"
+	"github.com/isaacrowntree/clickup-cli/internal/taskindex"
+	"github.com/isaacrowntree/clickup-cli/pkg/cmdutil"
 	"github.com/lithammer/fuzzysearch/fuzzy"
 	"github.com/spf13/cobra"
-	"github.com/triptechtravel/clickup-cli/internal/api"
-	"github.com/triptechtravel/clickup-cli/internal/apiv2"
-	"github.com/triptechtravel/clickup-cli/internal/clickup"
-	"github.com/triptechtravel/clickup-cli/internal/config"
-	"github.com/triptechtravel/clickup-cli/internal/iostreams"
-	"github.com/triptechtravel/clickup-cli/internal/prompter"
-	"github.com/triptechtravel/clickup-cli/internal/tableprinter"
-	"github.com/triptechtravel/clickup-cli/internal/taskindex"
-	"github.com/triptechtravel/clickup-cli/pkg/cmdutil"
 )
 
 type searchOptions struct {

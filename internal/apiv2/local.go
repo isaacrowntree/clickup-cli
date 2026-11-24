@@ -6,8 +6,8 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/triptechtravel/clickup-cli/internal/api"
-	"github.com/triptechtravel/clickup-cli/internal/clickup"
+	"github.com/isaacrowntree/clickup-cli/internal/api"
+	"github.com/isaacrowntree/clickup-cli/internal/clickup"
 )
 
 // --- Query helpers ---

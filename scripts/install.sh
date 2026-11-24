@@ -5,7 +5,7 @@
 # verifies its SHA-256 against checksums.txt, and installs the binary.
 #
 # Usage:
-#   curl -fsSL https://raw.githubusercontent.com/triptechtravel/clickup-cli/main/scripts/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/isaacrowntree/clickup-cli/main/scripts/install.sh | sh
 #
 # Environment overrides:
 #   CLICKUP_VERSION      Tag to install (e.g. v0.35.1). Default: latest.
@@ -19,7 +19,7 @@
 
 set -eu
 
-REPO="triptechtravel/clickup-cli"
+REPO="isaacrowntree/clickup-cli"
 BIN="clickup"
 VERSION="${CLICKUP_VERSION:-latest}"
 BASE_URL="${CLICKUP_BASE_URL:-https://github.com/${REPO}/releases}"

@@ -9,7 +9,7 @@ Thank you for your interest in contributing to clickup-cli! This page covers dev
 
 ```sh
 # Clone the repository
-git clone https://github.com/triptechtravel/clickup-cli.git
+git clone https://github.com/isaacrowntree/clickup-cli.git
 cd clickup-cli
 
 # Install codegen tool (one-time)
@@ -189,11 +189,11 @@ Releases use [GoReleaser](https://goreleaser.com/) via GitHub Actions:
 1. Tag the release: `git tag v0.x.0`
 2. Push the tag: `git push origin v0.x.0`
 3. GitHub Actions runs `make api-gen`, builds binaries for all platforms
-4. Homebrew formula is auto-updated in `triptechtravel/homebrew-tap`
+4. Homebrew formula is auto-updated in `isaacrowntree/homebrew-tap`
 5. The `verify-install` job installs the new tag via `scripts/install.sh` on
    Linux and macOS, so a broken release surfaces immediately
 
-Install: `brew install triptechtravel/tap/clickup`
+Install: `brew install isaacrowntree/tap/clickup`
 
 To exercise the install script without cutting a release, run `make test-install`
 (requires Docker). It runs the installer across shells, downloaders, and
@@ -201,4 +201,4 @@ privilege levels, and asserts it aborts on a checksum mismatch.
 
 ## License
 
-By contributing, you agree that your contributions will be licensed under the [MIT License](https://github.com/triptechtravel/clickup-cli/blob/main/LICENSE).
+By contributing, you agree that your contributions will be licensed under the [MIT License](https://github.com/isaacrowntree/clickup-cli/blob/main/LICENSE).

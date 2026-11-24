@@ -7,11 +7,11 @@ import (
 	"os"
 	"strings"
 
+	"github.com/isaacrowntree/clickup-cli/internal/apiv2"
+	"github.com/isaacrowntree/clickup-cli/internal/clickup"
+	"github.com/isaacrowntree/clickup-cli/internal/prompter"
+	"github.com/isaacrowntree/clickup-cli/pkg/cmdutil"
 	"github.com/spf13/cobra"
-	"github.com/triptechtravel/clickup-cli/internal/apiv2"
-	"github.com/triptechtravel/clickup-cli/internal/clickup"
-	"github.com/triptechtravel/clickup-cli/internal/prompter"
-	"github.com/triptechtravel/clickup-cli/pkg/cmdutil"
 )
 
 const pointsNotSet = -999.0

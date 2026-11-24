@@ -3,9 +3,9 @@ package task
 import (
 	"testing"
 
+	"github.com/isaacrowntree/clickup-cli/internal/testutil"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"github.com/triptechtravel/clickup-cli/internal/testutil"
 )
 
 func TestNewCmdMove_Flags(t *testing.T) {

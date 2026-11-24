@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/triptechtravel/clickup-cli/internal/testutil"
-	"github.com/triptechtravel/clickup-cli/pkg/cmd/root"
+	"github.com/isaacrowntree/clickup-cli/internal/testutil"
+	"github.com/isaacrowntree/clickup-cli/pkg/cmd/root"
 )
 
 // runCLI executes the real root command against the test factory's server and

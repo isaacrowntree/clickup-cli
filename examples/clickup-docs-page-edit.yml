@@ -22,7 +22,7 @@ jobs:
 
       - name: Install clickup CLI
         run: |
-          curl -sL https://github.com/triptechtravel/clickup-cli/releases/latest/download/clickup_linux_amd64.tar.gz | tar xz
+          curl -sL https://github.com/isaacrowntree/clickup-cli/releases/latest/download/clickup_linux_amd64.tar.gz | tar xz
           sudo mv clickup /usr/local/bin/
 
       - name: Authenticate with ClickUp

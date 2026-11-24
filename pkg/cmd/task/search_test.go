@@ -10,8 +10,8 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/isaacrowntree/clickup-cli/internal/testutil"
 	"github.com/stretchr/testify/assert"
-	"github.com/triptechtravel/clickup-cli/internal/testutil"
 )
 
 func TestNewCmdSearch_Flags(t *testing.T) {

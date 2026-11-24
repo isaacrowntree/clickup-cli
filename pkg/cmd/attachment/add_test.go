@@ -7,10 +7,10 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/isaacrowntree/clickup-cli/internal/git"
+	"github.com/isaacrowntree/clickup-cli/internal/testutil"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"github.com/triptechtravel/clickup-cli/internal/git"
-	"github.com/triptechtravel/clickup-cli/internal/testutil"
 )
 
 func TestAddCommand_SingleFile(t *testing.T) {

@@ -3,8 +3,8 @@ package cmdutil
 import (
 	"testing"
 
+	"github.com/isaacrowntree/clickup-cli/internal/config"
 	"github.com/stretchr/testify/assert"
-	"github.com/triptechtravel/clickup-cli/internal/config"
 )
 
 func TestCustomIDTaskQuery(t *testing.T) {

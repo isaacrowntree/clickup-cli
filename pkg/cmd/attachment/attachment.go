@@ -1,8 +1,8 @@
 package attachment
 
 import (
+	"github.com/isaacrowntree/clickup-cli/pkg/cmdutil"
 	"github.com/spf13/cobra"
-	"github.com/triptechtravel/clickup-cli/pkg/cmdutil"
 )
 
 // NewCmdAttachment returns the top-level "attachment" command that groups list and add.

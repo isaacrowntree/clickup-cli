@@ -6,9 +6,9 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/isaacrowntree/clickup-cli/api/clickupv2"
+	"github.com/isaacrowntree/clickup-cli/internal/clickup"
 	"github.com/stretchr/testify/assert"
-	"github.com/triptechtravel/clickup-cli/api/clickupv2"
-	"github.com/triptechtravel/clickup-cli/internal/clickup"
 )
 
 // Drift between the hand-written types and the generated ones is how a field

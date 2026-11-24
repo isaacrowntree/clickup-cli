@@ -35,8 +35,8 @@ func TestInferRepoFromURL(t *testing.T) {
 		want string
 	}{
 		{
-			url:  "https://github.com/triptechtravel/campermate.com/pull/1109",
-			want: "triptechtravel/campermate.com",
+			url:  "https://github.com/isaacrowntree/campermate.com/pull/1109",
+			want: "isaacrowntree/campermate.com",
 		},
 		{
 			url:  "https://github.com/owner/repo/pull/42",

@@ -1,8 +1,8 @@
 package comment
 
 import (
+	"github.com/isaacrowntree/clickup-cli/pkg/cmdutil"
 	"github.com/spf13/cobra"
-	"github.com/triptechtravel/clickup-cli/pkg/cmdutil"
 )
 
 // NewCmdComment returns the top-level "comment" command that groups add, list, and edit.

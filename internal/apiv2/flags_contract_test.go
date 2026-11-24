@@ -3,11 +3,11 @@ package apiv2_test
 import (
 	"testing"
 
+	"github.com/isaacrowntree/clickup-cli/api/clickupv2"
+	"github.com/isaacrowntree/clickup-cli/internal/apiv2"
 	"github.com/spf13/cobra"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"github.com/triptechtravel/clickup-cli/api/clickupv2"
-	"github.com/triptechtravel/clickup-cli/internal/apiv2"
 )
 
 // The contract generated flag sets must honour. Both cases below were real

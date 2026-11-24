@@ -1,8 +1,8 @@
 package template
 
 import (
+	"github.com/isaacrowntree/clickup-cli/pkg/cmdutil"
 	"github.com/spf13/cobra"
-	"github.com/triptechtravel/clickup-cli/pkg/cmdutil"
 )
 
 // NewCmdTemplate returns the template parent command.

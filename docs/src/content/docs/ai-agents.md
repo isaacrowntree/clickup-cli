@@ -237,7 +237,7 @@ Install the ClickUp CLI skill into Claude Code so it automatically uses the CLI 
 
 ```sh
 # In Claude Code, run:
-/plugin marketplace add triptechtravel/clickup-cli
+/plugin marketplace add isaacrowntree/clickup-cli
 /plugin install clickup-cli@clickup-cli
 ```
 

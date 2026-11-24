@@ -6,11 +6,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/triptechtravel/clickup-cli/api/clickupv2"
-	"github.com/triptechtravel/clickup-cli/internal/api"
-	"github.com/triptechtravel/clickup-cli/internal/apiv2"
-	"github.com/triptechtravel/clickup-cli/internal/clickup"
-	"github.com/triptechtravel/clickup-cli/pkg/cmdutil"
+	"github.com/isaacrowntree/clickup-cli/api/clickupv2"
+	"github.com/isaacrowntree/clickup-cli/internal/api"
+	"github.com/isaacrowntree/clickup-cli/internal/apiv2"
+	"github.com/isaacrowntree/clickup-cli/internal/clickup"
+	"github.com/isaacrowntree/clickup-cli/pkg/cmdutil"
 )
 
 // parseDate converts a YYYY-MM-DD string to a *clickup.Date.

@@ -22,9 +22,9 @@ builds:
       - arm64
     ldflags:
       - -s -w
-      - -X github.com/triptechtravel/clickup-cli/internal/build.Version={{.Version}}
-      - -X github.com/triptechtravel/clickup-cli/internal/build.Commit={{.Commit}}
-      - -X github.com/triptechtravel/clickup-cli/internal/build.Date={{.Date}}
+      - -X github.com/isaacrowntree/clickup-cli/internal/build.Version={{.Version}}
+      - -X github.com/isaacrowntree/clickup-cli/internal/build.Commit={{.Commit}}
+      - -X github.com/isaacrowntree/clickup-cli/internal/build.Date={{.Date}}
 
 archives:
   - format: tar.gz
@@ -35,12 +35,12 @@ archives:
 
 brews:
   - repository:
-      owner: triptechtravel
+      owner: isaacrowntree
       name: homebrew-tap
       token: "{{ .Env.HOMEBREW_TAP_TOKEN }}"
     directory: Formula
     skip_upload: false
-    homepage: "https://github.com/triptechtravel/clickup-cli"
+    homepage: "https://github.com/isaacrowntree/clickup-cli"
     description: "CLI tool for ClickUp task management with GitHub integration"
     license: "MIT"
     install: |
@@ -52,7 +52,7 @@ brews:
     # message than the generic "Cask clickup is not installed" warning.
     custom_block: |
       conflicts_with cask: "clickup",
-        because: "the ClickUp desktop app cask also installs a binary; use `brew install triptechtravel/tap/clickup` explicitly"
+        because: "the ClickUp desktop app cask also installs a binary; use `brew install isaacrowntree/tap/clickup` explicitly"
 
 checksum:
   name_template: "checksums.txt"
@@ -69,5 +69,5 @@ changelog:
 release:
   mode: keep-existing
   github:
-    owner: triptechtravel
+    owner: isaacrowntree
     name: clickup-cli

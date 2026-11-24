@@ -2,7 +2,7 @@ import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 
 export default defineConfig({
-  site: 'https://triptechtravel.github.io',
+  site: 'https://isaacrowntree.com',
   base: '/clickup-cli',
   legacy: {
     collections: true,
@@ -18,14 +18,14 @@ export default defineConfig({
       favicon: '/favicon.svg',
       customCss: ['./src/styles/custom.css'],
       head: [
-        { tag: 'meta', attrs: { property: 'og:image', content: 'https://triptechtravel.github.io/clickup-cli/og-image.png' } },
+        { tag: 'meta', attrs: { property: 'og:image', content: 'https://isaacrowntree.com/clickup-cli/og-image.png' } },
         { tag: 'meta', attrs: { property: 'og:image:width', content: '1200' } },
         { tag: 'meta', attrs: { property: 'og:image:height', content: '630' } },
         { tag: 'meta', attrs: { property: 'og:description', content: 'A command-line tool for working with ClickUp tasks, comments, and sprints -- designed for developers who live in the terminal and use GitHub.' } },
         { tag: 'meta', attrs: { name: 'twitter:card', content: 'summary_large_image' } },
       ],
       social: {
-        github: 'https://github.com/triptechtravel/clickup-cli',
+        github: 'https://github.com/isaacrowntree/clickup-cli',
       },
       sidebar: [
         {

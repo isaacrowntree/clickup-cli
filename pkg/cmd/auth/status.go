@@ -3,9 +3,9 @@ package auth
 import (
 	"fmt"
 
+	"github.com/isaacrowntree/clickup-cli/internal/auth"
+	"github.com/isaacrowntree/clickup-cli/pkg/cmdutil"
 	"github.com/spf13/cobra"
-	"github.com/triptechtravel/clickup-cli/internal/auth"
-	"github.com/triptechtravel/clickup-cli/pkg/cmdutil"
 )
 
 // NewCmdStatus returns the "auth status" command.

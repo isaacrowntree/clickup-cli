@@ -4,10 +4,10 @@ import (
 	"fmt"
 	"os"
 
+	"github.com/isaacrowntree/clickup-cli/internal/auth"
+	"github.com/isaacrowntree/clickup-cli/internal/config"
+	"github.com/isaacrowntree/clickup-cli/pkg/cmdutil"
 	"github.com/spf13/cobra"
-	"github.com/triptechtravel/clickup-cli/internal/auth"
-	"github.com/triptechtravel/clickup-cli/internal/config"
-	"github.com/triptechtravel/clickup-cli/pkg/cmdutil"
 )
 
 // NewCmdLogout returns the "auth logout" command.

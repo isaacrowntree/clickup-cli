@@ -1,8 +1,8 @@
 package link
 
 import (
+	"github.com/isaacrowntree/clickup-cli/pkg/cmdutil"
 	"github.com/spf13/cobra"
-	"github.com/triptechtravel/clickup-cli/pkg/cmdutil"
 )
 
 // NewCmdLink returns the top-level "link" command that groups pr, branch, and commit subcommands.

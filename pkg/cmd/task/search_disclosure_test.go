@@ -12,9 +12,9 @@ import (
 	"testing"
 	"time"
 
+	"github.com/isaacrowntree/clickup-cli/internal/taskindex"
+	"github.com/isaacrowntree/clickup-cli/internal/testutil"
 	"github.com/stretchr/testify/assert"
-	"github.com/triptechtravel/clickup-cli/internal/taskindex"
-	"github.com/triptechtravel/clickup-cli/internal/testutil"
 )
 
 // spaceTree wires a minimal space → folderless-list → tasks hierarchy, with a

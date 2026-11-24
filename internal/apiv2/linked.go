@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"sync"
 
-	"github.com/triptechtravel/clickup-cli/internal/api"
-	"github.com/triptechtravel/clickup-cli/internal/clickup"
+	"github.com/isaacrowntree/clickup-cli/internal/api"
+	"github.com/isaacrowntree/clickup-cli/internal/clickup"
 )
 
 // LinkedScanProgress reports the shape of a workspace scan before it runs, so

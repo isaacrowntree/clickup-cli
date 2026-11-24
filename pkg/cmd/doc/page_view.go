@@ -5,10 +5,10 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/isaacrowntree/clickup-cli/internal/apiv3"
+	"github.com/isaacrowntree/clickup-cli/internal/text"
+	"github.com/isaacrowntree/clickup-cli/pkg/cmdutil"
 	"github.com/spf13/cobra"
-	"github.com/triptechtravel/clickup-cli/internal/apiv3"
-	"github.com/triptechtravel/clickup-cli/internal/text"
-	"github.com/triptechtravel/clickup-cli/pkg/cmdutil"
 )
 
 type pageViewOptions struct {

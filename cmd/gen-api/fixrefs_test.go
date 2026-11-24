@@ -47,14 +47,14 @@ func TestSchemaToGoType_Scalars(t *testing.T) {
 func TestImportsFor_CollectsXGoTypeImports(t *testing.T) {
 	fields := []fieldInfo{
 		{Name: "Duration", JSONName: "duration", GoType: "clickup.Millis",
-			Import: importSpec{Name: "clickup", Path: "github.com/triptechtravel/clickup-cli/internal/clickup"}},
+			Import: importSpec{Name: "clickup", Path: "github.com/isaacrowntree/clickup-cli/internal/clickup"}},
 		{Name: "ID", JSONName: "id", GoType: "string"},
 		{Name: "Start", JSONName: "start", GoType: "clickup.Millis",
-			Import: importSpec{Name: "clickup", Path: "github.com/triptechtravel/clickup-cli/internal/clickup"}},
+			Import: importSpec{Name: "clickup", Path: "github.com/isaacrowntree/clickup-cli/internal/clickup"}},
 	}
 
 	got := importsFor([][]fieldInfo{fields})
-	assert.Equal(t, []importSpec{{Name: "clickup", Path: "github.com/triptechtravel/clickup-cli/internal/clickup"}}, got,
+	assert.Equal(t, []importSpec{{Name: "clickup", Path: "github.com/isaacrowntree/clickup-cli/internal/clickup"}}, got,
 		"one import per package, deduplicated")
 
 	assert.Empty(t, importsFor([][]fieldInfo{{{Name: "ID", GoType: "string"}}}),
@@ -67,9 +67,9 @@ func TestSchemaToGoType_CapturesImport(t *testing.T) {
 		"x-go-type": "clickup.Millis",
 		"x-go-type-import": map[string]any{
 			"name": "clickup",
-			"path": "github.com/triptechtravel/clickup-cli/internal/clickup",
+			"path": "github.com/isaacrowntree/clickup-cli/internal/clickup",
 		},
 	}
-	assert.Equal(t, importSpec{Name: "clickup", Path: "github.com/triptechtravel/clickup-cli/internal/clickup"},
+	assert.Equal(t, importSpec{Name: "clickup", Path: "github.com/isaacrowntree/clickup-cli/internal/clickup"},
 		importFor(prop))
 }

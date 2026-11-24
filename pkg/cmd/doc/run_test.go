@@ -8,13 +8,13 @@ import (
 	"strings"
 	"testing"
 
+	clickupv3 "github.com/isaacrowntree/clickup-cli/api/clickupv3"
+	"github.com/isaacrowntree/clickup-cli/internal/config"
+	"github.com/isaacrowntree/clickup-cli/internal/iostreams"
+	"github.com/isaacrowntree/clickup-cli/internal/testutil"
+	"github.com/isaacrowntree/clickup-cli/pkg/cmdutil"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	clickupv3 "github.com/triptechtravel/clickup-cli/api/clickupv3"
-	"github.com/triptechtravel/clickup-cli/internal/config"
-	"github.com/triptechtravel/clickup-cli/internal/iostreams"
-	"github.com/triptechtravel/clickup-cli/internal/testutil"
-	"github.com/triptechtravel/clickup-cli/pkg/cmdutil"
 )
 
 // JSON fixtures use the auto-gen clickupv3 field names and types.

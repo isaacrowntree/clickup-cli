@@ -1,8 +1,8 @@
 package task
 
 import (
+	"github.com/isaacrowntree/clickup-cli/pkg/cmdutil"
 	"github.com/spf13/cobra"
-	"github.com/triptechtravel/clickup-cli/pkg/cmdutil"
 )
 
 // NewCmdTask returns the top-level "task" command that groups view, list, create, and edit.

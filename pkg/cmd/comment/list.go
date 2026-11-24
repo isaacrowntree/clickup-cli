@@ -6,13 +6,13 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/isaacrowntree/clickup-cli/internal/api"
+	"github.com/isaacrowntree/clickup-cli/internal/apiv2"
+	"github.com/isaacrowntree/clickup-cli/internal/git"
+	"github.com/isaacrowntree/clickup-cli/internal/tableprinter"
+	"github.com/isaacrowntree/clickup-cli/internal/text"
+	"github.com/isaacrowntree/clickup-cli/pkg/cmdutil"
 	"github.com/spf13/cobra"
-	"github.com/triptechtravel/clickup-cli/internal/api"
-	"github.com/triptechtravel/clickup-cli/internal/apiv2"
-	"github.com/triptechtravel/clickup-cli/internal/git"
-	"github.com/triptechtravel/clickup-cli/internal/tableprinter"
-	"github.com/triptechtravel/clickup-cli/internal/text"
-	"github.com/triptechtravel/clickup-cli/pkg/cmdutil"
 )
 
 type listOptions struct {

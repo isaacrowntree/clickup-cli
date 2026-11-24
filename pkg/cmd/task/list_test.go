@@ -5,10 +5,10 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/isaacrowntree/clickup-cli/internal/config"
+	"github.com/isaacrowntree/clickup-cli/internal/testutil"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"github.com/triptechtravel/clickup-cli/internal/config"
-	"github.com/triptechtravel/clickup-cli/internal/testutil"
 )
 
 var sampleTasksJSON = `{

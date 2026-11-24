@@ -5,7 +5,7 @@ description: Pre-built GitHub Actions workflows for automating ClickUp task upda
 
 Automate ClickUp task updates from GitHub PR events. The CLI provides all the building blocks -- the workflows below wire them to GitHub events.
 
-Copy these from the [`examples/`](https://github.com/triptechtravel/clickup-cli/tree/main/examples) directory in the repository.
+Copy these from the [`examples/`](https://github.com/isaacrowntree/clickup-cli/tree/main/examples) directory in the repository.
 
 ## Prerequisites
 
@@ -36,7 +36,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install clickup CLI
         run: |
-          curl -sL https://github.com/triptechtravel/clickup-cli/releases/latest/download/clickup_linux_amd64.tar.gz | tar xz
+          curl -sL https://github.com/isaacrowntree/clickup-cli/releases/latest/download/clickup_linux_amd64.tar.gz | tar xz
           sudo mv clickup /usr/local/bin/
       - name: Authenticate
         run: echo "${{ "{{" }} secrets.CLICKUP_TOKEN {{ "}}" }}" | clickup auth login --with-token
@@ -66,7 +66,7 @@ jobs:
           ref: ${{ "{{" }} github.event.pull_request.head.ref {{ "}}" }}
       - name: Install clickup CLI
         run: |
-          curl -sL https://github.com/triptechtravel/clickup-cli/releases/latest/download/clickup_linux_amd64.tar.gz | tar xz
+          curl -sL https://github.com/isaacrowntree/clickup-cli/releases/latest/download/clickup_linux_amd64.tar.gz | tar xz
           sudo mv clickup /usr/local/bin/
       - name: Authenticate
         run: echo "${{ "{{" }} secrets.CLICKUP_TOKEN {{ "}}" }}" | clickup auth login --with-token
@@ -95,7 +95,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install clickup CLI
         run: |
-          curl -sL https://github.com/triptechtravel/clickup-cli/releases/latest/download/clickup_linux_amd64.tar.gz | tar xz
+          curl -sL https://github.com/isaacrowntree/clickup-cli/releases/latest/download/clickup_linux_amd64.tar.gz | tar xz
           sudo mv clickup /usr/local/bin/
       - name: Authenticate
         run: echo "${{ "{{" }} secrets.CLICKUP_TOKEN {{ "}}" }}" | clickup auth login --with-token
@@ -129,7 +129,7 @@ jobs:
           ref: ${{ "{{" }} github.event.workflow_run.head_branch {{ "}}" }}
       - name: Install clickup CLI
         run: |
-          curl -sL https://github.com/triptechtravel/clickup-cli/releases/latest/download/clickup_linux_amd64.tar.gz | tar xz
+          curl -sL https://github.com/isaacrowntree/clickup-cli/releases/latest/download/clickup_linux_amd64.tar.gz | tar xz
           sudo mv clickup /usr/local/bin/
       - name: Authenticate
         run: echo "${{ "{{" }} secrets.CLICKUP_TOKEN {{ "}}" }}" | clickup auth login --with-token

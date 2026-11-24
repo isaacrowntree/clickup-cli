@@ -9,10 +9,10 @@ import (
 	"sync/atomic"
 	"testing"
 
+	"github.com/isaacrowntree/clickup-cli/api/clickupv2"
+	"github.com/isaacrowntree/clickup-cli/internal/api"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"github.com/triptechtravel/clickup-cli/api/clickupv2"
-	"github.com/triptechtravel/clickup-cli/internal/api"
 )
 
 func testServer(t *testing.T, handler http.HandlerFunc) (*httptest.Server, *api.Client) {

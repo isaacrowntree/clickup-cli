@@ -13,11 +13,11 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/isaacrowntree/clickup-cli/internal/api"
+	"github.com/isaacrowntree/clickup-cli/internal/config"
+	"github.com/isaacrowntree/clickup-cli/internal/iostreams"
+	"github.com/isaacrowntree/clickup-cli/pkg/cmdutil"
 	"github.com/spf13/cobra"
-	"github.com/triptechtravel/clickup-cli/internal/api"
-	"github.com/triptechtravel/clickup-cli/internal/config"
-	"github.com/triptechtravel/clickup-cli/internal/iostreams"
-	"github.com/triptechtravel/clickup-cli/pkg/cmdutil"
 )
 
 // TestFactory bundles everything needed for command-level tests.

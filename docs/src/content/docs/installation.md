@@ -10,7 +10,7 @@ There are four ways to install the `clickup` CLI.
 On Linux and macOS, the quickest option:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/triptechtravel/clickup-cli/main/scripts/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/isaacrowntree/clickup-cli/main/scripts/install.sh | sh
 ```
 
 This detects your OS and architecture, downloads the matching release, verifies its SHA-256 checksum, and installs the binary to `/usr/local/bin` (falling back to `~/.local/bin` if that isn't writable).
@@ -18,7 +18,7 @@ This detects your OS and architecture, downloads the matching release, verifies 
 To review the script before running it — always a good idea for `curl | sh` — download it first:
 
 ```sh
-curl -fsSL -o install.sh https://raw.githubusercontent.com/triptechtravel/clickup-cli/main/scripts/install.sh
+curl -fsSL -o install.sh https://raw.githubusercontent.com/isaacrowntree/clickup-cli/main/scripts/install.sh
 less install.sh
 sh install.sh
 ```
@@ -64,7 +64,7 @@ Set `CLICKUP_CONFIG_DIR` to control where that config lives, which is useful for
 If you have Go 1.25 or later installed, use `go install`:
 
 ```sh
-go install github.com/triptechtravel/clickup-cli/cmd/clickup@latest
+go install github.com/isaacrowntree/clickup-cli/cmd/clickup@latest
 ```
 
 This places the binary in your `$GOBIN` directory (typically `$HOME/go/bin`). Make sure that directory is in your `PATH`.
@@ -74,18 +74,18 @@ This places the binary in your `$GOBIN` directory (typically `$HOME/go/bin`). Ma
 On macOS and Linux, install via Homebrew:
 
 ```sh
-brew install triptechtravel/tap/clickup
+brew install isaacrowntree/tap/clickup
 ```
 
 To upgrade later:
 
 ```sh
-brew upgrade triptechtravel/tap/clickup
+brew upgrade isaacrowntree/tap/clickup
 ```
 
 ## Binary releases
 
-Download a prebuilt binary for your platform from the [GitHub releases page](https://github.com/triptechtravel/clickup-cli/releases).
+Download a prebuilt binary for your platform from the [GitHub releases page](https://github.com/isaacrowntree/clickup-cli/releases).
 
 1. Download the archive for your OS and architecture.
 2. Extract it.

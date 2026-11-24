@@ -6,9 +6,9 @@ import (
 	"io"
 	"strings"
 
+	"github.com/isaacrowntree/clickup-cli/internal/api"
+	"github.com/isaacrowntree/clickup-cli/internal/apiv2"
 	"github.com/lithammer/fuzzysearch/fuzzy"
-	"github.com/triptechtravel/clickup-cli/internal/api"
-	"github.com/triptechtravel/clickup-cli/internal/apiv2"
 )
 
 // MatchStatus finds the best matching status from available statuses using a tiered strategy:

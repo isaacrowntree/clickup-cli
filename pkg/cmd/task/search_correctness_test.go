@@ -8,8 +8,8 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/isaacrowntree/clickup-cli/internal/testutil"
 	"github.com/stretchr/testify/assert"
-	"github.com/triptechtravel/clickup-cli/internal/testutil"
 )
 
 // assigneeMux serves the team endpoint, splitting assignee-filtered requests

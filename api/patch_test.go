@@ -143,7 +143,7 @@ func TestPatch_ResponseMillisFieldsGetFlexibleGoType(t *testing.T) {
 		assert.Equal(t, "clickup.Millis", f["x-go-type"], "%s should decode from number or string", field)
 		imp, ok := f["x-go-type-import"].(map[string]any)
 		require.True(t, ok, "%s needs an import for its Go type", field)
-		assert.Equal(t, "github.com/triptechtravel/clickup-cli/internal/clickup", imp["path"])
+		assert.Equal(t, "github.com/isaacrowntree/clickup-cli/internal/clickup", imp["path"])
 	}
 }
 

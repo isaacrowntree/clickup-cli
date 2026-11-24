@@ -1,11 +1,11 @@
 # Contributing to clickup-cli
 
-Thank you for your interest in contributing! Full contributor documentation is at **[triptechtravel.github.io/clickup-cli/contributing](https://triptechtravel.github.io/clickup-cli/contributing/)**.
+Thank you for your interest in contributing! Full contributor documentation is at **[isaacrowntree.com/clickup-cli/contributing](https://isaacrowntree.com/clickup-cli/contributing/)**.
 
 ## Quick start
 
 ```bash
-git clone https://github.com/triptechtravel/clickup-cli.git
+git clone https://github.com/isaacrowntree/clickup-cli.git
 cd clickup-cli
 
 # Install codegen tool (one-time)
@@ -113,9 +113,9 @@ Releases use [GoReleaser](https://goreleaser.com/) via GitHub Actions:
 1. Tag the release: `git tag v0.x.0`
 2. Push the tag: `git push origin v0.x.0`
 3. GitHub Actions runs `make api-gen`, builds, and publishes binaries
-4. Homebrew formula is auto-updated in `triptechtravel/homebrew-tap`
+4. Homebrew formula is auto-updated in `isaacrowntree/homebrew-tap`
 
-Install: `brew install triptechtravel/tap/clickup`
+Install: `brew install isaacrowntree/tap/clickup`
 
 ## License
 

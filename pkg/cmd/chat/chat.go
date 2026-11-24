@@ -1,8 +1,8 @@
 package chat
 
 import (
+	"github.com/isaacrowntree/clickup-cli/pkg/cmdutil"
 	"github.com/spf13/cobra"
-	"github.com/triptechtravel/clickup-cli/pkg/cmdutil"
 )
 
 // NewCmdChat returns the top-level "chat" command that groups chat subcommands.
