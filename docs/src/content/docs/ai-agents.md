@@ -171,7 +171,14 @@ clickup task time log CU-abc123 --duration 2h --description "Implemented feature
 
 ### Viewing task activity
 
+# Pick the start time, in the timezone the work happened in (default 09:00, local)
+clickup task time log CU-abc123 --duration 2h --start 14:00 --timezone Africa/Cairo
+
 An agent can review the full comment history and activity on a task to understand context before starting work:
+With `--from-file`, entries without a `start` are stacked back to back per
+date and assignee rather than all starting at 09:00. See
+[`task time log`](/clickup-cli/reference/clickup_task_time_log/).
+
 
 ```sh
 # AI agent checks task history for context

@@ -127,6 +127,70 @@ ENTRY_ID=$(printf '%s' "$LOG_OUT" | sed -n 's/.*(entry \([0-9]*\)).*/\1/p' | hea
 [ -n "$ENTRY_ID" ] && TIME_ENTRY_IDS+=("$ENTRY_ID")
 ok "logged 34m on $SUB_ID (entry ${ENTRY_ID:-unknown})"
 
+# --- time log --start/--timezone and --from-file stacking -----------------
+# The start of an entry is the one value here a mock cannot vouch for: the CLI
+# turns a wall-clock time in some zone into an epoch, and only the stored entry
+# shows whether ClickUp kept that instant. Asia/Kolkata (UTC+5:30, no DST) makes
+# the expected epoch plain arithmetic on today's UTC midnight, and a half-hour
+# offset catches any code that only shifts whole hours. Every time used lands
+# before today's UTC midnight, so the entries are never in the future.
+step "task time log --start --timezone — the stored start is that instant"
+read -r TL_DAY TL_H TL_M TL_S TL_NOW <<< "$(date -u '+%F %H %M %S %s')"
+TL_MIDNIGHT=$(( TL_NOW - (10#$TL_H * 3600 + 10#$TL_M * 60 + 10#$TL_S) ))
+TL_WORKSPACE="$("$BIN" api team --jq '.teams[0].id' --raw 2>/dev/null | tail -1)"
+[ -n "$TL_WORKSPACE" ] || fail "could not resolve workspace id"
+
+# entry_start <entry-id> — the start epoch (ms) ClickUp stored for an entry.
+entry_start() {
+  "$BIN" api "team/$TL_WORKSPACE/time_entries/$1" \
+    --jq '.data | if type == "array" then .[0] else . end | .start' --raw 2>&1 | tail -1
+}
+
+set +e
+LOG_OUT=$("$BIN" task time log "$SUB_ID" --duration 15m --date "$TL_DAY" \
+  --start 03:30 --timezone Asia/Kolkata --description "Smoke start $TOKEN" 2>&1)
+rc=$?
+set -e
+[ $rc -eq 0 ] || fail "task time log --start --timezone failed: $LOG_OUT"
+TL_ID=$(printf '%s' "$LOG_OUT" | sed -n 's/.*(entry \([0-9]*\)).*/\1/p' | head -1)
+[ -n "$TL_ID" ] || fail "task time log printed no entry id: $LOG_OUT"
+TIME_ENTRY_IDS+=("$TL_ID")
+# 03:30 in Kolkata is 22:00 UTC the day before.
+EXPECTED=$(( (TL_MIDNIGHT - 2 * 3600) * 1000 ))
+GOT=$(entry_start "$TL_ID")
+[ "$GOT" = "$EXPECTED" ] || fail "entry $TL_ID starts at $GOT, expected $EXPECTED (03:30 Asia/Kolkata on $TL_DAY)"
+ok "entry $TL_ID starts at 03:30 Asia/Kolkata ($EXPECTED)"
+
+step "task time log --from-file — an entry without start follows the previous one"
+TL_FILE="$(mktemp)"
+cat > "$TL_FILE" <<JSON
+[
+  {"task_id": "$SUB_ID", "duration": "10m", "date": "$TL_DAY", "start": "04:00",
+   "timezone": "Asia/Kolkata", "description": "Smoke stack 1 $TOKEN"},
+  {"task_id": "$SUB_ID", "duration": "5m", "date": "$TL_DAY",
+   "timezone": "Asia/Kolkata", "description": "Smoke stack 2 $TOKEN"}
+]
+JSON
+set +e
+LOG_OUT=$("$BIN" task time log --from-file "$TL_FILE" 2>&1)
+rc=$?
+set -e
+rm -f "$TL_FILE"
+STACK_IDS=()
+while IFS= read -r id; do
+  [ -n "$id" ] && STACK_IDS+=("$id") && TIME_ENTRY_IDS+=("$id")
+done < <(printf '%s\n' "$LOG_OUT" | sed -n 's/.*(entry \([0-9]*\)).*/\1/p')
+[ $rc -eq 0 ] || fail "task time log --from-file failed: $LOG_OUT"
+[ ${#STACK_IDS[@]} -eq 2 ] || fail "expected 2 logged entries from file, got ${#STACK_IDS[@]}: $LOG_OUT"
+FIRST=$(entry_start "${STACK_IDS[0]}")
+SECOND=$(entry_start "${STACK_IDS[1]}")
+# 04:00 in Kolkata is 22:30 UTC the day before; the second starts 10m later.
+EXPECTED=$(( (TL_MIDNIGHT - 90 * 60) * 1000 ))
+[ "$FIRST" = "$EXPECTED" ] || fail "first stacked entry starts at $FIRST, expected $EXPECTED"
+[ "$SECOND" = "$(( EXPECTED + 10 * 60 * 1000 ))" ] \
+  || fail "second entry starts at $SECOND, expected $(( EXPECTED + 600000 )) (where the first ended)"
+ok "entries ${STACK_IDS[0]} and ${STACK_IDS[1]} are back to back"
+
 # set +e around the capture: under `set -e` a failing decode — the very thing
 # these steps exist to catch — would abort the script before its fail() message.
 step "task time list — duration decodes whichever type the API sends"

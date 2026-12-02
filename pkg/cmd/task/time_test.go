@@ -100,7 +100,7 @@ func TestTimeList_TimesheetTotalCountsEveryEntry(t *testing.T) {
 		]}`))
 	})
 
-	tf.Handle("GET", "user", 200, `{"user": {"id": 54874661, "username": "alice"}}`)
+	tf.Handle("GET", "user", 200, `{"user": {"id": 3456789, "username": "alice"}}`)
 
 	cmd := NewCmdTimeList(tf.Factory)
 	err := testutil.RunCommand(t, cmd, "--start-date", "2026-08-01", "--end-date", "2026-08-31")

@@ -41,10 +41,10 @@ clickup task time list [<task-id>] [flags]
   clickup task time list --start-date 2026-02-01 --end-date 2026-02-28 --assignee all
 
   # Timesheet for a specific user
-  clickup task time list --start-date 2026-02-01 --end-date 2026-02-28 --assignee 54695018
+  clickup task time list --start-date 2026-02-01 --end-date 2026-02-28 --assignee 1234567
 
   # Timesheet for multiple users (fetched concurrently)
-  clickup task time list --start-date 2026-03-01 --end-date 2026-03-31 --assignee 48884897,54874661,54874662
+  clickup task time list --start-date 2026-03-01 --end-date 2026-03-31 --assignee 1234567,2345678,3456789
 
   # Output as JSON
   clickup task time list 86a3xrwkp --json

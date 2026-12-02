@@ -9,6 +9,9 @@ import (
 	"strings"
 	"sync"
 	"time"
+	// Embedded zone database: --timezone has to resolve IANA names on Windows
+	// and in minimal containers, where there is no system zoneinfo.
+	_ "time/tzdata"
 
 	clickupv2 "github.com/isaacrowntree/clickup-cli/api/clickupv2"
 	"github.com/isaacrowntree/clickup-cli/internal/api"
@@ -46,6 +49,8 @@ type timeLogOptions struct {
 	duration    string
 	description string
 	date        string
+	start       string
+	timezone    string
 	assignee    string
 	billable    bool
 	fromFile    string
@@ -63,26 +68,48 @@ func NewCmdTimeLog(f *cmdutil.Factory) *cobra.Command {
 If no task ID is provided, the command attempts to auto-detect the task ID
 from the current git branch name.
 
+The entry starts at --start (default 09:00) on --date (default today), both
+read in --timezone (an IANA name such as Africa/Cairo; default the local
+timezone). Set --timezone when logging for someone who works in another
+timezone, so the entry lands on their working day rather than yours.
+
 Use --from-file to bulk log time entries from a JSON file. The file should
 contain an array of objects with task_id, duration, and optionally date,
-description, assignee, and billable fields.`,
+start ("HH:MM"), timezone, description, assignee, and billable fields.
+An entry's timezone, assignee and start fall back to --timezone, --assignee
+and --start.
+
+Entries without a start are stacked back to back: the first entry for a
+date and assignee starts at --start (default 09:00), and each later one
+starts where the previous entry for that date and assignee ended (whether
+that one had an explicit start or not). Start times are planned from the
+file, so an entry that fails to log leaves a gap rather than shifting the
+entries after it.`,
 		Example: `  # Log 2 hours to a specific task
   clickup task time log 86a3xrwkp --duration 2h
 
   # Log 1h30m with a description
   clickup task time log --duration 1h30m --description "Implemented auth flow"
 
-  # Log time for a specific date
-  clickup task time log 86a3xrwkp --duration 45m --date 2025-01-15
+  # Log time for a specific date, starting at 13:30
+  clickup task time log 86a3xrwkp --duration 45m --date 2025-01-15 --start 13:30
 
   # Log billable time
   clickup task time log --duration 3h --billable
 
-  # Log time for another team member
-  clickup task time log 86a3xrwkp --duration 2h --assignee 54874661
+  # Log time for a team member in another timezone (09:00 their time)
+  clickup task time log 86a3xrwkp --duration 2h --assignee 1234567 --timezone Africa/Cairo
 
   # Bulk log from a JSON file
-  clickup task time log --from-file entries.json`,
+  clickup task time log --from-file entries.json
+
+  # entries.json: the second entry starts at 11:00 Cairo time, where the first ends
+  [
+    {"task_id": "86a3xrwkp", "duration": "2h", "date": "2025-01-15", "start": "09:00",
+     "timezone": "Africa/Cairo", "assignee": "1234567", "description": "Feature work"},
+    {"task_id": "86a3xrwkq", "duration": "1h", "date": "2025-01-15",
+     "timezone": "Africa/Cairo", "assignee": "1234567", "description": "Code review"}
+  ]`,
 		Args:              cobra.MaximumNArgs(1),
 		PersistentPreRunE: cmdutil.NeedsAuth(f),
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -101,7 +128,9 @@ description, assignee, and billable fields.`,
 
 	cmd.Flags().StringVar(&opts.duration, "duration", "", "Duration to log (e.g. \"2h\", \"30m\", \"1h30m\")")
 	cmd.Flags().StringVar(&opts.description, "description", "", "Description of work done")
-	cmd.Flags().StringVar(&opts.date, "date", "", "Date of the work (YYYY-MM-DD, default today)")
+	cmd.Flags().StringVar(&opts.date, "date", "", "Date of the work (YYYY-MM-DD, default today in --timezone)")
+	cmd.Flags().StringVar(&opts.start, "start", "", "Start time of day (HH:MM, 24-hour, default 09:00); with --from-file, where each day's stack begins")
+	cmd.Flags().StringVar(&opts.timezone, "timezone", "", "IANA timezone --date and --start are read in, e.g. Africa/Cairo (default: local)")
 	cmd.Flags().StringVar(&opts.assignee, "assignee", "", "User ID to log time for (default: current user)")
 	cmd.Flags().BoolVar(&opts.billable, "billable", false, "Mark time entry as billable")
 	cmd.Flags().StringVar(&opts.fromFile, "from-file", "", "Log time entries from a JSON file (array of entry objects)")
@@ -138,20 +167,18 @@ func runTimeLog(f *cmdutil.Factory, opts *timeLogOptions) error {
 	}
 	durationMs := d.Milliseconds()
 
-	// Parse date (default to today).
-	var startDate time.Time
-	if opts.date != "" {
-		startDate, err = time.ParseInLocation("2006-01-02", opts.date, time.Local)
-		if err != nil {
-			return fmt.Errorf("invalid date %q (expected YYYY-MM-DD): %w", opts.date, err)
-		}
-	} else {
-		now := time.Now()
-		startDate = time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, now.Location())
+	loc, err := loadTimeLogLocation(opts.timezone)
+	if err != nil {
+		return err
 	}
-
-	// Set start to 9:00 AM on the given date.
-	startTime := time.Date(startDate.Year(), startDate.Month(), startDate.Day(), 9, 0, 0, 0, startDate.Location())
+	day, err := resolveTimeLogDate(opts.date, loc, time.Now())
+	if err != nil {
+		return err
+	}
+	startTime, err := timeLogStart(day, opts.start)
+	if err != nil {
+		return err
+	}
 	startMs := startTime.UnixMilli()
 
 	// Get workspace (team) ID from config.
@@ -198,10 +225,11 @@ func runTimeLog(f *cmdutil.Factory, opts *timeLogOptions) error {
 	}
 	entryID := logResult.Data.ID
 
-	fmt.Fprintf(ios.Out, "%s Logged %s to task %s",
+	fmt.Fprintf(ios.Out, "%s Logged %s to task %s from %s",
 		cs.Green("✓"),
 		cs.Bold(formatDurationMs(durationMs)),
 		cs.Bold(taskID),
+		formatTimeLogSpan(startTime, d),
 	)
 	if entryID != "" {
 		fmt.Fprintf(ios.Out, " %s", cs.Gray("(entry "+entryID+")"))
@@ -222,6 +250,67 @@ func runTimeLog(f *cmdutil.Factory, opts *timeLogOptions) error {
 	return nil
 }
 
+// --- start time resolution ---
+
+// defaultTimeLogStart is where an entry starts when nothing says otherwise.
+const defaultTimeLogStart = "09:00"
+
+// loadTimeLogLocation resolves --timezone (or a file entry's timezone). Empty
+// means the local timezone.
+func loadTimeLogLocation(name string) (*time.Location, error) {
+	if name == "" {
+		return time.Local, nil
+	}
+	loc, err := time.LoadLocation(name)
+	if err != nil {
+		return nil, fmt.Errorf("invalid timezone %q (expected an IANA name such as Africa/Cairo): %w", name, err)
+	}
+	return loc, nil
+}
+
+// resolveTimeLogDate returns midnight of date (YYYY-MM-DD) in loc, or of
+// today in loc when date is empty. "Today" is today where the work happened,
+// not where the command runs.
+func resolveTimeLogDate(date string, loc *time.Location, now time.Time) (time.Time, error) {
+	if date == "" {
+		n := now.In(loc)
+		return time.Date(n.Year(), n.Month(), n.Day(), 0, 0, 0, 0, loc), nil
+	}
+	day, err := time.ParseInLocation("2006-01-02", date, loc)
+	if err != nil {
+		return time.Time{}, fmt.Errorf("invalid date %q (expected YYYY-MM-DD): %w", date, err)
+	}
+	return day, nil
+}
+
+// parseTimeOfDay parses "HH:MM" (24-hour; a single-digit hour is accepted).
+func parseTimeOfDay(s string) (hour, minute int, err error) {
+	t, err := time.Parse("15:04", s)
+	if err != nil {
+		return 0, 0, fmt.Errorf("invalid start %q (expected HH:MM, 24-hour)", s)
+	}
+	return t.Hour(), t.Minute(), nil
+}
+
+// timeLogStart returns the instant at start (HH:MM, default 09:00) on day,
+// in day's location.
+func timeLogStart(day time.Time, start string) (time.Time, error) {
+	if start == "" {
+		start = defaultTimeLogStart
+	}
+	h, m, err := parseTimeOfDay(start)
+	if err != nil {
+		return time.Time{}, err
+	}
+	return time.Date(day.Year(), day.Month(), day.Day(), h, m, 0, 0, day.Location()), nil
+}
+
+// formatTimeLogSpan renders an entry's span in the timezone it was logged in,
+// e.g. "2025-01-15 09:00 to 11:00 EET".
+func formatTimeLogSpan(start time.Time, d time.Duration) string {
+	return start.Format("2006-01-02 15:04") + " to " + start.Add(d).Format("15:04 MST")
+}
+
 // --- time log bulk ---
 
 type timeLogFileEntry struct {
@@ -229,13 +318,139 @@ type timeLogFileEntry struct {
 	Duration    string `json:"duration"`
 	Description string `json:"description"`
 	Date        string `json:"date"`
+	Start       string `json:"start"`
+	Timezone    string `json:"timezone"`
 	Assignee    string `json:"assignee"`
 	Billable    bool   `json:"billable"`
+}
+
+// plannedTimeEntry is one file entry resolved to a request, or the reason it
+// will not be logged.
+type plannedTimeEntry struct {
+	entry    timeLogFileEntry
+	taskID   string
+	start    time.Time
+	duration time.Duration
+	req      *clickupv2.CreateatimeentryJSONRequest
+	// skip, when set, is why the entry is not logged; skipWarn marks it as a
+	// missing field rather than a bad value.
+	skip     string
+	skipWarn bool
+}
+
+// planBulkTimeLog resolves every file entry's request before anything is sent.
+//
+// Entries without a start are stacked: the first for a date and assignee
+// starts at opts.start (default 09:00), each later one where the previous
+// entry for that date and assignee ended. Logging a day's tasks at one
+// identical timestamp produces overlapping entries, which no timesheet means
+// and which reads as batch-logging in an audit. Planning from the file alone,
+// rather than from what the API accepted, keeps the schedule deterministic: a
+// failed entry leaves a gap instead of shifting everything after it.
+//
+// opts.start and opts.timezone must already be valid.
+func planBulkTimeLog(entries []timeLogFileEntry, opts *timeLogOptions, now time.Time) []plannedTimeEntry {
+	plans := make([]plannedTimeEntry, len(entries))
+	nextStart := map[string]time.Time{} // date + assignee -> end of the previous entry
+
+	for i, entry := range entries {
+		p := &plans[i]
+		p.entry = entry
+
+		if entry.TaskID == "" {
+			p.skip, p.skipWarn = "task_id is empty", true
+			continue
+		}
+		if entry.Duration == "" {
+			p.skip, p.skipWarn = fmt.Sprintf("duration is empty for task %s", entry.TaskID), true
+			continue
+		}
+		d, err := time.ParseDuration(entry.Duration)
+		if err != nil {
+			p.skip = fmt.Sprintf("invalid duration %q for task %s: %v", entry.Duration, entry.TaskID, err)
+			continue
+		}
+		p.duration = d
+
+		tz := entry.Timezone
+		if tz == "" {
+			tz = opts.timezone
+		}
+		loc, err := loadTimeLogLocation(tz)
+		if err != nil {
+			p.skip = fmt.Sprintf("task %s: %v", entry.TaskID, err)
+			continue
+		}
+		day, err := resolveTimeLogDate(entry.Date, loc, now)
+		if err != nil {
+			p.skip = fmt.Sprintf("task %s: %v", entry.TaskID, err)
+			continue
+		}
+
+		// Entry-level assignee, falling back to --assignee.
+		assigneeStr := entry.Assignee
+		if assigneeStr == "" {
+			assigneeStr = opts.assignee
+		}
+		var assigneeID *int
+		if assigneeStr != "" {
+			id, err := strconv.Atoi(assigneeStr)
+			if err != nil {
+				p.skip = fmt.Sprintf("invalid assignee %q for task %s", assigneeStr, entry.TaskID)
+				continue
+			}
+			assigneeID = &id
+		}
+
+		key := day.Format("2006-01-02") + "\x00" + assigneeStr
+		var start time.Time
+		if prev, ok := nextStart[key]; ok && entry.Start == "" {
+			start = prev
+		} else {
+			anchor := entry.Start
+			if anchor == "" {
+				anchor = opts.start
+			}
+			start, err = timeLogStart(day, anchor)
+			if err != nil {
+				p.skip = fmt.Sprintf("task %s: %v", entry.TaskID, err)
+				continue
+			}
+		}
+		// Keep the zone the entry was described in, for display.
+		start = start.In(loc)
+		p.start = start
+		nextStart[key] = start.Add(d)
+
+		p.taskID = git.ParseTaskID(entry.TaskID).ID
+		description := entry.Description
+		billable := entry.Billable
+		p.req = &clickupv2.CreateatimeentryJSONRequest{
+			Description: &description,
+			Start:       int(start.UnixMilli()),
+			Duration:    int(d.Milliseconds()),
+			Billable:    &billable,
+			Tid:         &p.taskID,
+			Assignee:    assigneeID,
+		}
+	}
+	return plans
 }
 
 func runBulkTimeLog(f *cmdutil.Factory, opts *timeLogOptions) error {
 	ios := f.IOStreams
 	cs := ios.ColorScheme()
+
+	// Flag-level defaults are checked up front: a bad --start or --timezone
+	// would otherwise surface once per entry.
+	if _, err := loadTimeLogLocation(opts.timezone); err != nil {
+		return err
+	}
+	if opts.start != "" {
+		if _, _, err := parseTimeOfDay(opts.start); err != nil {
+			return err
+		}
+	}
 
 	data, err := os.ReadFile(opts.fromFile)
 	if err != nil {
@@ -265,85 +480,47 @@ func runBulkTimeLog(f *cmdutil.Factory, opts *timeLogOptions) error {
 		return err
 	}
 
-	total := len(entries)
+	plans := planBulkTimeLog(entries, opts, time.Now())
+	total := len(plans)
 	var logged int
+	ctx := context.Background()
 
-	for i, entry := range entries {
-		if entry.TaskID == "" {
-			fmt.Fprintf(ios.ErrOut, "%s (%d/%d) Skipped: task_id is empty\n", cs.Yellow("!"), i+1, total)
-			continue
-		}
-		if entry.Duration == "" {
-			fmt.Fprintf(ios.ErrOut, "%s (%d/%d) Skipped: duration is empty for task %s\n", cs.Yellow("!"), i+1, total, entry.TaskID)
-			continue
-		}
-
-		d, err := time.ParseDuration(entry.Duration)
-		if err != nil {
-			fmt.Fprintf(ios.ErrOut, "%s (%d/%d) Skipped: invalid duration %q for task %s: %v\n",
-				cs.Red("✗"), i+1, total, entry.Duration, entry.TaskID, err)
-			continue
-		}
-		durationMs := d.Milliseconds()
-
-		// Parse date (default to today).
-		var startDate time.Time
-		if entry.Date != "" {
-			startDate, err = time.ParseInLocation("2006-01-02", entry.Date, time.Local)
-			if err != nil {
-				fmt.Fprintf(ios.ErrOut, "%s (%d/%d) Skipped: invalid date %q for task %s\n",
-					cs.Red("✗"), i+1, total, entry.Date, entry.TaskID)
-				continue
+	for i, p := range plans {
+		if p.skip != "" {
+			mark := cs.Red("✗")
+			if p.skipWarn {
+				mark = cs.Yellow("!")
 			}
-		} else {
-			now := time.Now()
-			startDate = time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, now.Location())
+			fmt.Fprintf(ios.ErrOut, "%s (%d/%d) Skipped: %s\n", mark, i+1, total, p.skip)
+			continue
 		}
 
-		startTime := time.Date(startDate.Year(), startDate.Month(), startDate.Day(), 9, 0, 0, 0, startDate.Location())
-		startMs := startTime.UnixMilli()
-
-		parsed := git.ParseTaskID(entry.TaskID)
-		taskID := parsed.ID
-
-		req := &clickupv2.CreateatimeentryJSONRequest{
-			Description: &entry.Description,
-			Start:       int(startMs),
-			Duration:    int(durationMs),
-			Billable:    &entry.Billable,
-			Tid:         &taskID,
+		// Same local decode as the single-entry path: the generated response
+		// type lacks the data.id wrapper the API returns, and the entry id is
+		// what lets the caller delete or audit what was just logged.
+		var logResult struct {
+			Data struct {
+				ID string `json:"id"`
+			} `json:"data"`
 		}
-
-		// Use entry-level assignee, fall back to flag-level.
-		assigneeStr := entry.Assignee
-		if assigneeStr == "" {
-			assigneeStr = opts.assignee
-		}
-		if assigneeStr != "" {
-			assigneeID, err := strconv.Atoi(assigneeStr)
-			if err != nil {
-				fmt.Fprintf(ios.ErrOut, "%s (%d/%d) Skipped: invalid assignee %q for task %s\n",
-					cs.Red("✗"), i+1, total, assigneeStr, entry.TaskID)
-				continue
-			}
-			req.Assignee = &assigneeID
-		}
-
-		ctx := context.Background()
-		if _, err := apiv2.Createatimeentry(ctx, client, teamID, req); err != nil {
+		if err := apiv2.Do(ctx, client, "POST", fmt.Sprintf("team/%s/time_entries", teamID), p.req, &logResult); err != nil {
 			fmt.Fprintf(ios.ErrOut, "%s (%d/%d) Failed: task %s: %v\n",
-				cs.Red("✗"), i+1, total, entry.TaskID, err)
+				cs.Red("✗"), i+1, total, p.entry.TaskID, err)
 			continue
 		}
 
 		logged++
-		fmt.Fprintf(ios.Out, "%s (%d/%d) Logged %s to task %s",
+		fmt.Fprintf(ios.Out, "%s (%d/%d) Logged %s to task %s from %s",
 			cs.Green("✓"), i+1, total,
-			formatDurationMs(durationMs),
-			entry.TaskID,
+			formatDurationMs(p.duration.Milliseconds()),
+			p.entry.TaskID,
+			formatTimeLogSpan(p.start, p.duration),
 		)
-		if entry.Description != "" {
-			desc := entry.Description
+		if logResult.Data.ID != "" {
+			fmt.Fprintf(ios.Out, " %s", cs.Gray("(entry "+logResult.Data.ID+")"))
+		}
+		if p.entry.Description != "" {
+			desc := p.entry.Description
 			if len(desc) > 50 {
 				desc = desc[:50] + "..."
 			}
@@ -401,10 +578,10 @@ before v0.39.0.`,
   clickup task time list --start-date 2026-02-01 --end-date 2026-02-28 --assignee all
 
   # Timesheet for a specific user
-  clickup task time list --start-date 2026-02-01 --end-date 2026-02-28 --assignee 54695018
+  clickup task time list --start-date 2026-02-01 --end-date 2026-02-28 --assignee 1234567
 
   # Timesheet for multiple users (fetched concurrently)
-  clickup task time list --start-date 2026-03-01 --end-date 2026-03-31 --assignee 48884897,54874661,54874662
+  clickup task time list --start-date 2026-03-01 --end-date 2026-03-31 --assignee 1234567,2345678,3456789
 
   # Output as JSON
   clickup task time list 86a3xrwkp --json

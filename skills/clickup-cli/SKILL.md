@@ -454,14 +454,15 @@ Links are stored in the task's markdown description as rich-text with clickable 
 clickup task time log --duration 2h
 clickup task time log 86abc123 --duration 1h30m --description "Implemented auth flow"
 
-# Log time for a specific date
+# Log time for a specific date (entries start at 09:00 unless --start is given)
 clickup task time log --duration 45m --date 2025-01-15
 
 # Log billable time
 clickup task time log --duration 3h --billable
+clickup task time log --duration 45m --date 2025-01-15 --start 13:30
 
-# Log time for another team member
-clickup task time log 86abc123 --duration 2h --assignee 54874661
+# Log time for another team member, in their timezone (IANA name; default is local)
+clickup task time log 86abc123 --duration 2h --assignee 1234567 --timezone Africa/Cairo
 
 # Bulk log from a JSON file
 clickup task time log --from-file entries.json
@@ -471,12 +472,14 @@ clickup task time log --from-file entries.json
 
 ```json
 [
-  {"task_id": "86abc123", "duration": "2h", "date": "2026-03-15", "description": "Feature work", "assignee": "54874661"},
-  {"task_id": "86abc456", "duration": "1h30m", "date": "2026-03-15", "description": "Code review"}
+  {"task_id": "86abc123", "duration": "2h", "date": "2026-03-15", "start": "09:30", "timezone": "Africa/Cairo", "description": "Feature work", "assignee": "1234567"},
+  {"task_id": "86abc456", "duration": "1h30m", "date": "2026-03-15", "timezone": "Africa/Cairo", "description": "Code review", "assignee": "1234567"}
 ]
 ```
 
-Each entry supports: `task_id` (required), `duration` (required), `date`, `description`, `assignee`, `billable`. The `--assignee` flag applies as a default for entries without their own assignee.
+Each entry supports: `task_id` (required), `duration` (required), `date`, `start` (`"HH:MM"`), `timezone` (IANA name), `description`, `assignee`, `billable`. The `--assignee`, `--timezone` and `--start` flags apply as defaults for entries without their own.
+
+**Entries are stacked, not piled up.** An entry without `start` begins where the previous entry for the same date and assignee ended (above, Code review runs 11:30–13:00 Cairo time). The first entry of a date/assignee without `start` begins at `--start` (default 09:00). Don't give every entry the same `start`: overlapping entries at one timestamp look like batch-logging in an audit.
 
 ```bash
 # List time entries for a task
@@ -489,10 +492,10 @@ clickup task time list --start-date 2026-02-01 --end-date 2026-02-28
 clickup task time list --start-date 2026-02-01 --end-date 2026-02-28 --json
 
 # Timesheet for a specific user
-clickup task time list --start-date 2026-02-01 --end-date 2026-02-28 --assignee 54695018
+clickup task time list --start-date 2026-02-01 --end-date 2026-02-28 --assignee 1234567
 
 # Timesheet for multiple users (fetched concurrently)
-clickup task time list --start-date 2026-03-01 --end-date 2026-03-31 --assignee 48884897,54874661,54874662
+clickup task time list --start-date 2026-03-01 --end-date 2026-03-31 --assignee 1234567,2345678,3456789
 
 # Timesheet for all workspace members
 clickup task time list --start-date 2026-02-01 --end-date 2026-02-28 --assignee all
