@@ -311,6 +311,9 @@ those by ID.
 clickup status set "in progress"
 clickup status set "in progress" CU-abc123
 
+# Set several tasks at once (each processed independently; exits non-zero if any failed)
+clickup status set done 86abc1 86abc2 86abc3
+
 # List available statuses
 clickup status list
 clickup status list --space 12345
@@ -456,10 +459,10 @@ clickup task time log 86abc123 --duration 1h30m --description "Implemented auth 
 
 # Log time for a specific date (entries start at 09:00 unless --start is given)
 clickup task time log --duration 45m --date 2025-01-15
+clickup task time log --duration 45m --date 2025-01-15 --start 13:30
 
 # Log billable time
 clickup task time log --duration 3h --billable
-clickup task time log --duration 45m --date 2025-01-15 --start 13:30
 
 # Log time for another team member, in their timezone (IANA name; default is local)
 clickup task time log 86abc123 --duration 2h --assignee 1234567 --timezone Africa/Cairo

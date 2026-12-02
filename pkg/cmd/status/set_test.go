@@ -4,9 +4,11 @@ import (
 	"encoding/json"
 	"io"
 	"net/http"
+	"strings"
 	"testing"
 
 	"github.com/isaacrowntree/clickup-cli/internal/testutil"
+	"github.com/isaacrowntree/clickup-cli/pkg/cmdutil"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -265,4 +267,78 @@ func TestStatusSet_ListLevelStatuses(t *testing.T) {
 	// If space statuses were used instead, this would have failed or matched something else.
 	out := tf.OutBuf.String()
 	assert.Contains(t, out, "Status changed")
+}
+
+// registerUpdatableTask serves GET and PUT for task/<id>, recording the PUT body.
+func registerUpdatableTask(tf *testutil.TestFactory, id string, puts map[string]string) {
+	body := strings.Replace(taskJSON, `"id": "task1"`, `"id": "`+id+`"`, 1)
+	handler := func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.Header().Set("X-RateLimit-Remaining", "99")
+		switch r.Method {
+		case http.MethodGet:
+			_, _ = w.Write([]byte(body))
+		case http.MethodPut:
+			b, _ := io.ReadAll(r.Body)
+			puts[id] = string(b)
+			_, _ = w.Write([]byte(`{"id":"` + id + `","status":{"status":"done"}}`))
+		default:
+			w.WriteHeader(http.StatusMethodNotAllowed)
+		}
+	}
+	tf.HandleFunc("task/"+id, handler)
+	tf.HandleFunc("task/"+id+"/", handler)
+}
+
+func TestStatusSet_MultipleTasks(t *testing.T) {
+	tf := testutil.NewTestFactory(t)
+	puts := map[string]string{}
+	registerUpdatableTask(tf, "task1", puts)
+	registerUpdatableTask(tf, "task2", puts)
+	registerUpdatableTask(tf, "task3", puts)
+	registerListHandler(tf, listWithStatusesJSON)
+
+	cmd := NewCmdSet(tf.Factory)
+	// One argument carrying two ids, as zsh passes an unsplit variable.
+	err := testutil.RunCommand(t, cmd, "done", "task1", "task2 task3")
+	require.NoError(t, err)
+
+	for _, id := range []string{"task1", "task2", "task3"} {
+		var payload map[string]string
+		require.NoError(t, json.Unmarshal([]byte(puts[id]), &payload), id)
+		assert.Equal(t, "done", payload["status"], id)
+	}
+	out := tf.OutBuf.String()
+	assert.Contains(t, out, "(1/3) task1")
+	assert.Contains(t, out, "(3/3) task3")
+	assert.Contains(t, out, "Updated 3/3 tasks")
+}
+
+func TestStatusSet_MultipleTasksPartialFailure(t *testing.T) {
+	tf := testutil.NewTestFactory(t)
+	puts := map[string]string{}
+	registerUpdatableTask(tf, "task1", puts)
+	registerUpdatableTask(tf, "task3", puts)
+	tf.Handle("GET", "task/missing", http.StatusNotFound, `{"err":"Task not found","ECODE":"ITEM_015"}`)
+	tf.Handle("GET", "task/missing/", http.StatusNotFound, `{"err":"Task not found","ECODE":"ITEM_015"}`)
+	registerListHandler(tf, listWithStatusesJSON)
+
+	cmd := NewCmdSet(tf.Factory)
+	err := testutil.RunCommand(t, cmd, "done", "task1", "missing", "task3")
+	require.Error(t, err, "a failed task must make the command fail")
+	assert.True(t, cmdutil.IsSilentError(err), "failures are already reported per task")
+
+	// The failure does not stop the batch.
+	assert.Contains(t, puts, "task1")
+	assert.Contains(t, puts, "task3")
+	assert.Contains(t, tf.ErrBuf.String(), "(2/3) missing")
+	assert.Contains(t, tf.OutBuf.String(), "Updated 2/3 tasks")
+}
+
+func TestStatusSet_RejectsMalformedTaskID(t *testing.T) {
+	tf := testutil.NewTestFactory(t)
+	cmd := NewCmdSet(tf.Factory)
+	err := testutil.RunCommand(t, cmd, "done", "task1", "a/b")
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "invalid task ID")
 }

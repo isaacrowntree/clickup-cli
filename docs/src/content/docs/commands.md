@@ -77,7 +77,7 @@ Flag details, examples, and options for each command are in the auto-generated [
 | [`field list`](/clickup-cli/reference/clickup_field_list/) | List custom fields available in a list |
 | [`status add`](/clickup-cli/reference/clickup_status_add/) | Add a new status to a space |
 | [`status list`](/clickup-cli/reference/clickup_status_list/) | List available statuses for a space |
-| [`status set`](/clickup-cli/reference/clickup_status_set/) | Set the status of a task |
+| [`status set`](/clickup-cli/reference/clickup_status_set/) | Set the status of one or more tasks |
 | [`tag create`](/clickup-cli/reference/clickup_tag_create/) | Create tags in a space |
 | [`tag list`](/clickup-cli/reference/clickup_tag_list/) | List tags in a space |
 
