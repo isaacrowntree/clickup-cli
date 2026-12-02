@@ -70,7 +70,7 @@ clickup task search [query] [flags]
   # Filter by assignee
   clickup task search --assignee me
   clickup task search "bug" --assignee "Isaac"
-  clickup task search --assignee 54695018
+  clickup task search --assignee 1234567
 
   # Interactively pick a task (prints selected task ID)
   clickup task search geozone --pick

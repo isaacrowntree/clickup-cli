@@ -138,7 +138,7 @@ func newCmdChecklistItemAdd(f *cmdutil.Factory) *cobra.Command {
   clickup task checklist item add b955c4dc-example "Run migrations"
 
   # Add an item assigned to a user (use 'clickup member list' to find IDs)
-  clickup task checklist item add b955c4dc-example "Run migrations" --assignee 54874661`,
+  clickup task checklist item add b955c4dc-example "Run migrations" --assignee 3456789`,
 		Args:              cobra.ExactArgs(2),
 		PersistentPreRunE: cmdutil.NeedsAuth(f),
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -190,10 +190,10 @@ func newCmdChecklistItemEdit(f *cmdutil.Factory) *cobra.Command {
 		Use:   "edit <checklist-id> <item-id> [<item-id>...]",
 		Short: "Edit one or more checklist items (rename or assign)",
 		Example: `  # Assign a checklist item to a user
-  clickup task checklist item edit b955c4dc-example 21e08dc8-example --assignee 54874661
+  clickup task checklist item edit b955c4dc-example 21e08dc8-example --assignee 3456789
 
   # Bulk assign all items in a checklist
-  clickup task checklist item edit b955c4dc-example item1 item2 item3 --assignee 54874661
+  clickup task checklist item edit b955c4dc-example item1 item2 item3 --assignee 3456789
 
   # Rename a checklist item
   clickup task checklist item edit b955c4dc-example 21e08dc8-example --name "Updated name"

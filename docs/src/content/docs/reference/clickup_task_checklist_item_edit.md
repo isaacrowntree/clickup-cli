@@ -13,10 +13,10 @@ clickup task checklist item edit <checklist-id> <item-id> [<item-id>...] [flags]
 
 ```
   # Assign a checklist item to a user
-  clickup task checklist item edit b955c4dc-example 21e08dc8-example --assignee 54874661
+  clickup task checklist item edit b955c4dc-example 21e08dc8-example --assignee 3456789
 
   # Bulk assign all items in a checklist
-  clickup task checklist item edit b955c4dc-example item1 item2 item3 --assignee 54874661
+  clickup task checklist item edit b955c4dc-example item1 item2 item3 --assignee 3456789
 
   # Rename a checklist item
   clickup task checklist item edit b955c4dc-example 21e08dc8-example --name "Updated name"

@@ -247,15 +247,15 @@ func TestResolveAssignee_NumericID(t *testing.T) {
 	tf := testutil.NewTestFactory(t)
 	setupTeamAndUser(tf, 100,
 		makeMember(100, "isaac"),
-		makeMember(54695018, "bob"),
+		makeMember(1234567, "bob"),
 	)
 
 	client, _ := tf.Factory.ApiClient()
-	id, name, err := resolveAssignee(t.Context(), client, "54695018")
+	id, name, err := resolveAssignee(t.Context(), client, "1234567")
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	assert.Equal(t, 54695018, id)
+	assert.Equal(t, 1234567, id)
 	assert.Equal(t, "bob", name)
 }
 

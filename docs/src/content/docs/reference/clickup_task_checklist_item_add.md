@@ -16,7 +16,7 @@ clickup task checklist item add <checklist-id> <item-name> [flags]
   clickup task checklist item add b955c4dc-example "Run migrations"
 
   # Add an item assigned to a user (use 'clickup member list' to find IDs)
-  clickup task checklist item add b955c4dc-example "Run migrations" --assignee 54874661
+  clickup task checklist item add b955c4dc-example "Run migrations" --assignee 3456789
 ```
 
 ### Options
