@@ -89,25 +89,20 @@ func runCreate(f *cmdutil.Factory, opts *createOptions) error {
 		return err
 	}
 
-	req := &clickupv3.PublicDocsCreateDocOptionsDto{
+	req := &clickupv3.PublicDocsPublicCreateDocOptionsDto{
 		Name:       &opts.name,
 		CreatePage: &opts.createPage,
 	}
 
 	if opts.parentID != "" {
-		ptInt, _ := parseParentType(opts.parentType)
-		req.Parent = &clickupv3.PublicDocsCreateDocOptionsDtoParent{
+		req.Parent = &clickupv3.PublicDocsDocParentInputDto{
 			ID:   opts.parentID,
-			Type: float32(ptInt),
+			Type: parentTypeName(opts.parentType),
 		}
 	}
 
 	if opts.visibility != "" {
-		v := clickupv3.PublicDocsCreateDocOptionsDtoVisibilityOneOf0(strings.ToUpper(opts.visibility))
-		var vis clickupv3.PublicDocsCreateDocOptionsDtoVisibility
-		if err := vis.FromPublicDocsCreateDocOptionsDtoVisibilityOneOf0(v); err != nil {
-			return fmt.Errorf("invalid visibility %q: %w", opts.visibility, err)
-		}
+		vis := strings.ToUpper(opts.visibility)
 		req.Visibility = &vis
 	}
 

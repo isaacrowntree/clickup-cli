@@ -193,6 +193,32 @@ func TestRunCreate_SendsCorrectBody(t *testing.T) {
 	assert.Equal(t, true, capturedBody["create_page"])
 }
 
+// TestRunCreate_ParentTypeIsSentByName pins the create body's parent.type: a
+// string enum ("LIST") since the 2026-12-30 spec, whether the flag was given
+// as a name in any case or as the numeric code a response carries.
+func TestRunCreate_ParentTypeIsSentByName(t *testing.T) {
+	for _, given := range []string{"list", "LIST", "6"} {
+		t.Run(given, func(t *testing.T) {
+			tf := testutil.NewTestFactory(t)
+			var capturedBody map[string]interface{}
+			tf.Mux.HandleFunc(v3Path("workspaces/12345/docs"), func(w http.ResponseWriter, r *http.Request) {
+				body, _ := io.ReadAll(r.Body)
+				json.Unmarshal(body, &capturedBody)
+				w.Header().Set("Content-Type", "application/json")
+				w.Header().Set("X-RateLimit-Remaining", "99")
+				w.Write([]byte(`{"id":"newdoc","name":"My Doc"}`))
+			})
+
+			cmd := NewCmdCreate(tf.Factory)
+			err := testutil.RunCommand(t, cmd, "--name", "My Doc", "--parent-id", "901", "--parent-type", given)
+			require.NoError(t, err)
+
+			parent, _ := capturedBody["parent"].(map[string]interface{})
+			assert.Equal(t, map[string]interface{}{"id": "901", "type": "LIST"}, parent)
+		})
+	}
+}
+
 // TestRunCreate_ParentTypeWithoutParentIDErrors validates the new error check.
 func TestRunCreate_ParentTypeWithoutParentIDErrors(t *testing.T) {
 	tf := testutil.NewTestFactory(t)
@@ -364,10 +390,10 @@ func TestPrintDocView_Pure(t *testing.T) {
 }
 
 // buildTestPageTree returns a minimal page tree for pure function tests.
-func buildTestPageTree() []clickupv3.PublicDocsPageV3Dto {
-	child := clickupv3.PublicDocsPageV3Dto{ID: "child1", Name: "Child Page", DocID: "doc1", Authors: []float32{}}
-	children := []clickupv3.PublicDocsPageV3Dto{child}
-	return []clickupv3.PublicDocsPageV3Dto{
+func buildTestPageTree() []clickupv3.PublicDocsPublicPageDto {
+	child := clickupv3.PublicDocsPublicPageDto{ID: "child1", Name: "Child Page", DocID: "doc1", Authors: []float32{}}
+	children := []clickupv3.PublicDocsPublicPageDto{child}
+	return []clickupv3.PublicDocsPublicPageDto{
 		{
 			ID:      "root1",
 			Name:    "Root Page",

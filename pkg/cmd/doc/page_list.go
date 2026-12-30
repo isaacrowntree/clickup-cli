@@ -66,7 +66,7 @@ func runPageList(f *cmdutil.Factory, opts *pageListOptions) error {
 	ctx := context.Background()
 	var params []apiv3.GetDocPagesPublicParams
 	if opts.maxDepth >= 0 {
-		params = append(params, apiv3.GetDocPagesPublicParams{MaxPageDepth: opts.maxDepth})
+		params = append(params, apiv3.GetDocPagesPublicParams{MaxPageDepth: int(opts.maxDepth)})
 	}
 	result, err := apiv3.GetDocPagesPublic(ctx, client, workspaceID, opts.docID, params...)
 	if err != nil {
@@ -86,7 +86,7 @@ func runPageList(f *cmdutil.Factory, opts *pageListOptions) error {
 	return nil
 }
 
-func printPageTree(out io.Writer, pages []clickupv3.PublicDocsPageV3Dto, depth int, cs *iostreams.ColorScheme) {
+func printPageTree(out io.Writer, pages []clickupv3.PublicDocsPublicPageDto, depth int, cs *iostreams.ColorScheme) {
 	for _, p := range pages {
 		indent := ""
 		for i := 0; i < depth; i++ {

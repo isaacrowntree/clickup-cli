@@ -116,8 +116,8 @@ func TestChatList_ReturnsTable(t *testing.T) {
 	tf.HandleV3("GET", "workspaces/12345/chat/channels", 200, `{
 		"next_cursor": "",
 		"data": [
-			{"id":"ch1","name":"General","type":"PUBLIC","visibility":"PUBLIC","parent":{},"creator":"u1","created_at":"","updated_at":"","workspace_id":"12345","archived":false},
-			{"id":"ch2","name":"Random","type":"DIRECT_MESSAGE","visibility":"PRIVATE","parent":{},"creator":"u2","created_at":"","updated_at":"","workspace_id":"12345","archived":false}
+			{"id":"ch1","name":"General","type":"PUBLIC","visibility":"PUBLIC","parent":{},"creator":"u1","created_at":1714000000000,"updated_at":1714000000000,"workspace_id":"12345","archived":false},
+			{"id":"ch2","name":"Random","type":"DIRECT_MESSAGE","visibility":"PRIVATE","parent":{},"creator":"u2","created_at":1714000000000,"updated_at":1714000000000,"workspace_id":"12345","archived":false}
 		]
 	}`)
 
@@ -138,7 +138,7 @@ func TestChatList_JSONOutput(t *testing.T) {
 	tf.HandleV3("GET", "workspaces/12345/chat/channels", 200, `{
 		"next_cursor": "",
 		"data": [
-			{"id":"ch1","name":"General","type":"PUBLIC","visibility":"PUBLIC","parent":{},"creator":"u1","created_at":"","updated_at":"","workspace_id":"12345","archived":false}
+			{"id":"ch1","name":"General","type":"PUBLIC","visibility":"PUBLIC","parent":{},"creator":"u1","created_at":1714000000000,"updated_at":1714000000000,"workspace_id":"12345","archived":false}
 		]
 	}`)
 

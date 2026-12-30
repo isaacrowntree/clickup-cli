@@ -82,6 +82,18 @@ step "auth check"
 "$BIN" auth status > /dev/null 2>&1 || fail "not logged in (run 'clickup auth login')"
 ok "logged in"
 
+# --- chat list (V3 decode) -------------------------------------------------
+# The V3 spec declares ChatChannel's timestamps as strings (the API sends epoch
+# ms) and, since 2026-12-30, wraps its enums in one-element allOf; either one
+# alone made every channel undecodable. Read-only: it creates nothing.
+step "chat list — every channel decodes"
+set +e
+CHAT_OUT=$("$BIN" chat list 2>&1)
+rc=$?
+set -e
+[ $rc -eq 0 ] || fail "chat list failed: $CHAT_OUT"
+ok "chat list decoded $(printf '%s\n' "$CHAT_OUT" | grep -c .) channel(s)"
+
 # --- task create (CreateTaskLocal) ----------------------------------------
 step "task create — exercises the create response decode"
 PARENT_ID="$("$BIN" task create --current \
