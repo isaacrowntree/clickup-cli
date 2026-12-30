@@ -78,7 +78,7 @@ func listRun(opts *listOptions) error {
 	}
 
 	ctx := context.Background()
-	result, err := apiv3.ListAttachments(ctx, client, cfg.Workspace, "attachments", taskID)
+	result, err := apiv3.ListAttachments(ctx, client, cfg.Workspace, "tasks", taskID)
 	if err != nil {
 		return fmt.Errorf("failed to list attachments: %w", err)
 	}

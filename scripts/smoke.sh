@@ -110,6 +110,21 @@ COUNT=$("$BIN" task list --list-id "$LIST_ID" --include-subtasks --include-close
 [ "$COUNT" -ge 2 ] || fail "task list with --include-subtasks returned $COUNT for token $TOKEN, expected >=2"
 ok "task list returned $COUNT items matching token (parent + subtask)"
 
+# --- attachments: upload, then list ---------------------------------------
+# The v3 spec names the task entity type "attachments"; the API rejects that
+# with a 404 and accepts only "tasks". Only the real API shows which is right.
+step "attachment add + list — the list finds the uploaded file"
+ATT_FILE="$(mktemp -d)/smoke-$TOKEN.txt"
+printf 'smoke %s\n' "$TOKEN" > "$ATT_FILE"
+"$BIN" attachment add "$PARENT_ID" "$ATT_FILE" > /dev/null 2>&1 || fail "attachment add failed"
+set +e
+ATT_OUT=$("$BIN" attachment list "$PARENT_ID" 2>&1)
+rc=$?
+set -e
+[ $rc -eq 0 ] || fail "attachment list failed: $ATT_OUT"
+printf '%s' "$ATT_OUT" | grep -q "smoke-$TOKEN" || fail "attachment list did not show smoke-$TOKEN.txt: $ATT_OUT"
+ok "uploaded and listed smoke-$TOKEN.txt"
+
 # --- time tracking (issue #27) --------------------------------------------
 # ClickUp returns time_spent as a number until time is tracked and as a string
 # afterwards, in the same response. Logging time on the subtask and then reading

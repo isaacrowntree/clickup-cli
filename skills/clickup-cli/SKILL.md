@@ -420,6 +420,20 @@ clickup comment edit <comment-id> "Updated text with **bold** and `code`"
 clickup comment delete <comment-id>
 ```
 
+## Attachments
+
+`attachment` is a top-level command (not under `task`). Use it to put files
+(screenshots, PDFs, videos) on a task; don't hand-roll a multipart upload.
+
+```bash
+# Upload one or more files (task auto-detected from the branch if omitted)
+clickup attachment add 86abc123 report.pdf
+clickup attachment add 86abc123 demo-4k.mp4 demo-1080p.mp4
+
+# List a task's attachments
+clickup attachment list 86abc123
+```
+
 ## Git & GitHub Integration
 
 The CLI auto-detects task IDs from git branch names. Branch naming convention: `feature/CU-abc123-description` or `CU-abc123/description`.
@@ -671,6 +685,7 @@ clickup task checklist item edit <checklist-id> <item-id1> <item-id2> --assignee
 - **Multi-list**: `task list-add`/`task list-remove` manage secondary list memberships — useful for cross-team sprint planning. A task can appear in a list without living there, and **a plain `task list` will not show it** — use `--linked`, and read `task view`'s "Also in:" line
 - **Listings disclose what they hide**: `task list` prints a `Not shown:` line naming excluded subtasks, linked tasks and later pages (on stderr under `--json`). Never conclude a list is empty from an absence of rows — check that line
 - **Unknown verbs fail**: a mistyped subcommand exits non-zero and names itself, rather than printing help and exiting 0. Safe to rely on exit codes when scripting
+- **Attachments**: `clickup attachment add <task> <files...>` uploads files; it is top-level, so `task --help` won't list it
 - **Escape hatch**: if a capability seems missing, reach for `clickup api <path>` before concluding it is unsupported — it covers every endpoint, including ones with no dedicated command
 - **Naming conventions**: Task names follow `[Work Type] Context — Action (Platform)` format for sprint-board scannability. Check existing tasks in the list for the prevailing convention before creating
 - **Tag reuse**: Always check available tags with `clickup tag list` before creating tasks. Use existing tags for consistency; don't invent new ones without user confirmation
