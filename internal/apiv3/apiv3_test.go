@@ -108,7 +108,7 @@ func TestCreateDocPublic_SendsBody(t *testing.T) {
 
 	name := "My Doc"
 	createPage := true
-	req := &clickupv3.PublicDocsCreateDocOptionsDto{
+	req := &clickupv3.PublicDocsPublicCreateDocOptionsDto{
 		Name:       &name,
 		CreatePage: &createPage,
 	}
@@ -131,11 +131,11 @@ func TestCreateDocPublic_WithParent(t *testing.T) {
 	})
 
 	name := "My Doc"
-	req := &clickupv3.PublicDocsCreateDocOptionsDto{
+	req := &clickupv3.PublicDocsPublicCreateDocOptionsDto{
 		Name: &name,
-		Parent: &clickupv3.PublicDocsCreateDocOptionsDtoParent{
+		Parent: &clickupv3.PublicDocsDocParentInputDto{
 			ID:   "space123",
-			Type: 4,
+			Type: "SPACE",
 		},
 	}
 	_, err := apiv3.CreateDocPublic(context.Background(), client, "ws1", req)

@@ -89,8 +89,8 @@ SPEC_V3_URL := https://developer.clickup.com/openapi/ClickUp_PUBLIC_API_V3.yaml
 # Generated code is deliberately not committed, which makes the spec the source
 # of truth — so the spec is pinned. Without this, two clean clones a week apart
 # can silently produce different clients. Bump deliberately with `make api-update`.
-SPEC_V2_SHA := a0a72ec97ddb4e4859b9ed89b997bb784ba5828412ff35119f41e87103069662
-SPEC_V3_SHA := 167e0b99e0c2218312d1318fff613f180dccdfcb8decb724ce08559aa04329f2
+SPEC_V2_SHA := 1719294ea0236399bad79c8f102ea9a65e88b00c7851fe999bd901e6d63684de
+SPEC_V3_SHA := 4082fb0b4b9eea0747730ae2d1b18a0e4da599bc47f53800b1c18cd10932721f
 
 # The generator is pinned for the same reason the specs are: `make check`
 # regenerates and compares, which proves nothing if the tool doing the
@@ -131,10 +131,14 @@ api/specs/clickup-v2.json: api/specs/patch-v2-spec.jq
 	rm -f $@.raw
 	@echo "Downloaded + patched V2 spec ($$(wc -c < $@ | tr -d ' ') bytes)"
 
-api/specs/clickup-v3.yaml:
+# The V3 "yaml" is JSON, so it is patched with jq like V2 (patch-v3-spec.jq).
+api/specs/clickup-v3.yaml: api/specs/patch-v3-spec.jq
 	@mkdir -p api/specs
-	curl -sfL -o $@ $(SPEC_V3_URL)
-	$(call verify_spec,$@,$(SPEC_V3_SHA),V3)
+	curl -sfL -o $@.raw $(SPEC_V3_URL)
+	$(call verify_spec,$@.raw,$(SPEC_V3_SHA),V3)
+	@echo "Patching V3 spec (collapsing one-element allOf refs)..."
+	jq -f api/specs/patch-v3-spec.jq $@.raw > $@
+	rm -f $@.raw
 	@echo "Downloaded V3 spec ($$(wc -c < $@ | tr -d ' ') bytes)"
 
 .PHONY: api-spec

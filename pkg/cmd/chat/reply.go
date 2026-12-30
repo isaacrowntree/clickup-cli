@@ -60,7 +60,7 @@ func runReply(f *cmdutil.Factory, opts *replyOptions) error {
 		return err
 	}
 
-	req := &clickupv3.CommentCreateChatMessage{
+	req := &clickupv3.CommentCreateReplyMessage{
 		Type:    "message",
 		Content: opts.message,
 	}

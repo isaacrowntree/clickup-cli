@@ -38,6 +38,24 @@ func resolveWorkspaceID(f *cmdutil.Factory) (string, error) {
 	return cfg.Workspace, nil
 }
 
+// parentTypeName gives the name Doc creation takes for a parent type ("LIST"),
+// from a name in any case or the numeric code a response carries ("6").
+// Since the 2026-12-30 spec the create body's parent.type is a string enum.
+func parentTypeName(s string) string {
+	upper := strings.ToUpper(s)
+	if _, ok := validParentTypes[upper]; ok {
+		return upper
+	}
+	if n, err := parseParentType(s); err == nil {
+		for name, code := range validParentTypes {
+			if code == n {
+				return name
+			}
+		}
+	}
+	return upper
+}
+
 // parseParentType converts a string like "SPACE" or "4" to the int type used by the API.
 func parseParentType(s string) (int, error) {
 	upper := strings.ToUpper(s)
