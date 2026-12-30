@@ -253,6 +253,8 @@ Install the ClickUp CLI skill into Claude Code so it automatically uses the CLI 
 
 Once installed, Claude Code will automatically use `clickup` commands when you ask it to create tasks, check sprint status, add comments, link PRs, or manage statuses.
 
+The skill's version follows the CLI's releases. Third-party marketplaces don't auto-update by default: turn it on for this one under **Marketplaces** in `/plugin`, or update by hand with `claude plugin update clickup-cli@clickup-cli`.
+
 If you have the repo cloned locally, you can alternatively symlink the skill:
 
 ```sh

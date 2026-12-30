@@ -4,7 +4,9 @@ project_name: clickup
 
 before:
   hooks:
-    - go install github.com/oapi-codegen/oapi-codegen-exp/experimental/cmd/oapi-codegen@latest
+    # The Makefile's pinned oapi-codegen, as CI uses: @latest could generate
+    # different code from what CI tested.
+    - make tools
     - go mod tidy
     - make api-gen
 
