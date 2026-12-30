@@ -186,12 +186,18 @@ go test -run TestClassifySprint ./pkg/cmd/sprint/
 
 Releases use [GoReleaser](https://goreleaser.com/) via GitHub Actions:
 
-1. Tag the release: `git tag v0.x.0`
-2. Push the tag: `git push origin v0.x.0`
-3. GitHub Actions runs `make api-gen`, builds binaries for all platforms
-4. Homebrew formula is auto-updated in `isaacrowntree/homebrew-tap`
-5. The `verify-install` job installs the new tag via `scripts/install.sh` on
+1. Set the plugin entry's `version` in `.claude-plugin/marketplace.json` to the
+   new version (without the `v`) and merge that. Claude Code only updates an
+   installed skill when this string changes; `metadata.version` doesn't count.
+2. Tag the release: `git tag v0.x.0`
+3. Push the tag: `git push origin v0.x.0`
+4. GitHub Actions runs `make api-gen`, builds binaries for all platforms
+5. Homebrew formula is auto-updated in `isaacrowntree/homebrew-tap`
+6. The `verify-install` job installs the new tag via `scripts/install.sh` on
    Linux and macOS, so a broken release surfaces immediately
+
+`make api-gen` checks ClickUp's live specs against the pinned checksums, so a
+release fails if ClickUp has republished them: re-pin first (`make api-update`).
 
 Install: `brew install isaacrowntree/tap/clickup`
 
