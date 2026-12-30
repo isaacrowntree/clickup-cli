@@ -52,7 +52,7 @@ var sampleAttachmentsJSON = `{
 func TestListCommand_Table(t *testing.T) {
 	tf := testutil.NewTestFactory(t)
 
-	tf.HandleV3("GET", "workspaces/12345/attachments/abc123/attachments", 200, sampleAttachmentsJSON)
+	tf.HandleV3("GET", "workspaces/12345/tasks/abc123/attachments", 200, sampleAttachmentsJSON)
 
 	cmd := NewCmdList(tf.Factory)
 	err := testutil.RunCommand(t, cmd, "abc123")
@@ -68,7 +68,7 @@ func TestListCommand_Table(t *testing.T) {
 func TestListCommand_JSON(t *testing.T) {
 	tf := testutil.NewTestFactory(t)
 
-	tf.HandleV3("GET", "workspaces/12345/attachments/abc123/attachments", 200, sampleAttachmentsJSON)
+	tf.HandleV3("GET", "workspaces/12345/tasks/abc123/attachments", 200, sampleAttachmentsJSON)
 
 	cmd := NewCmdList(tf.Factory)
 	err := testutil.RunCommand(t, cmd, "abc123", "--json")
@@ -85,7 +85,7 @@ func TestListCommand_JSON(t *testing.T) {
 func TestListCommand_Empty(t *testing.T) {
 	tf := testutil.NewTestFactory(t)
 
-	tf.HandleV3("GET", "workspaces/12345/attachments/abc123/attachments", 200, `{"data": [], "cursor": ""}`)
+	tf.HandleV3("GET", "workspaces/12345/tasks/abc123/attachments", 200, `{"data": [], "cursor": ""}`)
 
 	cmd := NewCmdList(tf.Factory)
 	err := testutil.RunCommand(t, cmd, "abc123")
