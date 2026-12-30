@@ -21,3 +21,13 @@ walk(
   else .
   end
 )
+
+# ChatChannel's timestamps are declared as strings, but the API sends epoch
+# milliseconds (numbers), and latest_comment_at / room_updated_at can be null.
+# As strings, `chat list` failed to decode any channel. Patched to int64.
+| .components.schemas.ChatChannel.properties |= (
+    reduce ("created_at", "updated_at", "latest_comment_at", "room_updated_at") as $f (.;
+      if has($f) then .[$f] |= (del(.type) + {type: "integer", format: "int64"}) else . end)
+  )
+| .components.schemas.ChatChannel.properties.latest_comment_at.nullable = true
+| .components.schemas.ChatChannel.properties.room_updated_at.nullable = true
